@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
@@ -47,8 +47,7 @@ public class GridCell : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPoin
     public void OnDrop(PointerEventData eventData)
     {
         if (isOccupied) return;
-
-        DraggableCard card = eventData.pointerDrag?.GetComponent<DraggableCard>();
+        DefenseCard card = eventData.pointerDrag?.GetComponent<DefenseCard>();
         if (card != null)
         {
             PlaceCard(card.gameObject);

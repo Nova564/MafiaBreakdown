@@ -18,8 +18,16 @@ public class GridManager : MonoBehaviour
 
     private GridCell[,] gridCells;
     private GridLayoutGroup gridLayoutGroup;
+    private bool isInitialized = false;
 
-    private void Start()
+    public int Rows => rows;
+    public int Columns => columns;
+    public Vector2 CellSize => cellSize;
+    public Vector2 Spacing => spacing;
+    public RectTransform GridContainer => gridContainer;
+    public bool IsInitialized => isInitialized;
+
+    private void Awake()
     {
         InitializeGrid();
     }
@@ -30,6 +38,7 @@ public class GridManager : MonoBehaviour
         ClearGrid();
         SetupGridLayoutGroup();
         CreateGridCells();
+        isInitialized = true;
     }
 
     private void SetupGridLayoutGroup()
@@ -57,7 +66,7 @@ public class GridManager : MonoBehaviour
         {
             for (int col = 0; col < columns; col++)
             {
-                GameObject cellObj = new GameObject($"Cell_{row}_{col}"); //nom des cellules pour le debug
+                GameObject cellObj = new GameObject($"Cell_{row}_{col}"); //nom pour debug
                 cellObj.transform.SetParent(gridContainer);
 
                 Image cellImage = cellObj.AddComponent<Image>();
@@ -82,12 +91,21 @@ public class GridManager : MonoBehaviour
         }
 
         gridCells = null;
+        isInitialized = false;
     }
 
     public GridCell GetCell(int row, int column)
     {
+        if (gridCells == null)
+        {
+            Debug.LogError("grid cells est null");
+            return null;
+        }
+
         if (row >= 0 && row < rows && column >= 0 && column < columns)
             return gridCells[row, column];
+
+        Debug.LogWarning($"Cell a ({row}, {column}) est hors cadre");
         return null;
     }
 
@@ -99,7 +117,8 @@ public class GridManager : MonoBehaviour
         spacing = newSpacing;
         InitializeGrid();
     }
-    private void OnDrawGizmos() //debug visuel
+
+    private void OnDrawGizmos()
     {
         if (!showGizmos || gridContainer == null) return;
 
@@ -134,7 +153,7 @@ public class GridManager : MonoBehaviour
         Vector3 topLeft = new Vector3(center.x - size.x * 0.5f, center.y + size.y * 0.5f, center.z);
         Vector3 topRight = new Vector3(center.x + size.x * 0.5f, center.y + size.y * 0.5f, center.z);
         Vector3 bottomRight = new Vector3(center.x + size.x * 0.5f, center.y - size.y * 0.5f, center.z);
-        Vector3 bottomLeft = new Vector3(center.x - size.x * 0.5f, center.y - size.y * 0.5f, center.z); //merci les forums pour ça mdrr
+        Vector3 bottomLeft = new Vector3(center.x - size.x * 0.5f, center.y - size.y * 0.5f, center.z);//merci les forums
 
         Gizmos.DrawLine(topLeft, topRight);
         Gizmos.DrawLine(topRight, bottomRight);
