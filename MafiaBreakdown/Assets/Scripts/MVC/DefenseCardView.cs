@@ -1,0 +1,214 @@
+﻿using UnityEngine;
+using UnityEngine.UI;
+
+public class DefenseCardView : MonoBehaviour
+{
+    [SerializeField] private Image cardImage;
+    [SerializeField] private Image healthBarFill;
+    [SerializeField] private RectTransform healthBarContainer;
+
+    private RectTransform rectTransform;
+    private CanvasGroup canvasGroup;
+    private Transform originalParent;
+    private Vector2 originalSize;
+
+    public RectTransform RectTransform => rectTransform;
+    public CanvasGroup CanvasGroup => canvasGroup;
+    public Transform OriginalParent => originalParent;
+    public Vector2 OriginalSize => originalSize;
+
+    private void Awake()
+    {
+        rectTransform = GetComponent<RectTransform>();
+        canvasGroup = GetComponent<CanvasGroup>();
+
+        if (canvasGroup == null)
+            canvasGroup = gameObject.AddComponent<CanvasGroup>();
+
+        if (cardImage == null)
+            cardImage = GetComponent<Image>();
+
+        SetupHealthBar();
+    }
+
+    private void SetupHealthBar()
+    {
+        if (healthBarContainer == null)
+        {
+            // même chose que pour l'ennemi creation dynamique de la barre de vie
+            GameObject healthBarObj = new GameObject("HealthBar");
+            healthBarObj.transform.SetParent(transform);
+
+            healthBarContainer = healthBarObj.AddComponent<RectTransform>();
+            healthBarContainer.anchorMin = new Vector2(0, 1);
+            healthBarContainer.anchorMax = new Vector2(1, 1);
+            healthBarContainer.pivot = new Vector2(0.5f, 0);
+            healthBarContainer.anchoredPosition = new Vector2(0, 5);
+            healthBarContainer.sizeDelta = new Vector2(0, 5);
+
+            GameObject bgObj = new GameObject("Background");
+            bgObj.transform.SetParent(healthBarContainer);
+            Image bg = bgObj.AddComponent<Image>();
+            bg.color = new Color(0.2f, 0.2f, 0.2f, 0.8f);
+            RectTransform bgRect = bg.rectTransform;
+            bgRect.anchorMin = Vector2.zero;
+            bgRect.anchorMax = Vector2.one;
+            bgRect.sizeDelta = Vector2.zero;
+
+            GameObject fillObj = new GameObject("Fill");
+            fillObj.transform.SetParent(healthBarContainer);
+            healthBarFill = fillObj.AddComponent<Image>();
+            healthBarFill.color = Color.cyan;
+            healthBarFill.type = Image.Type.Filled;
+            healthBarFill.fillMethod = Image.FillMethod.Horizontal;
+            healthBarFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+
+            RectTransform fillRect = healthBarFill.rectTransform;
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.sizeDelta = Vector2.zero;
+            fillRect.anchoredPosition = Vector2.zero;
+            healthBarContainer.gameObject.SetActive(false);
+        }
+    }
+
+    public void Initialize(CardData cardData)
+    {
+        originalParent = transform.parent;
+        originalSize = rectTransform.sizeDelta;
+
+        if (cardImage != null && cardData != null)
+        {
+            cardImage.color = cardData.cardColor;
+            cardImage.raycastTarget = true;
+        }
+    }
+
+    public void SetHealthPercent(float percent)
+    {
+        if (healthBarFill != null)
+        {
+            healthBarFill.fillAmount = Mathf.Clamp01(percent);
+
+            if (percent > 0.75f)
+                healthBarFill.color = Color.cyan;
+            else if (percent > 0.5f)
+                healthBarFill.color = Color.green;
+            else if (percent > 0.25f)
+                healthBarFill.color = Color.yellow;
+            else
+                healthBarFill.color = Color.red;
+
+            if (healthBarContainer != null)
+            {
+                healthBarContainer.gameObject.SetActive(percent < 1f);
+            }
+        }
+    }
+
+    public void SetColor(Color color)
+    {
+        if (cardImage != null)
+        {
+            cardImage.color = color;
+        }
+    }
+
+    public void SetRaycastTarget(bool enabled)
+    {
+        if (cardImage != null)
+        {
+            cardImage.raycastTarget = enabled;
+        }
+    }
+
+    public void SetAlpha(float alpha)
+    {
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = alpha;
+        }
+    }
+
+    public void SetBlocksRaycasts(bool blocks)
+    {
+        if (canvasGroup != null)
+        {
+            canvasGroup.blocksRaycasts = blocks;
+        }
+    }
+
+    public void SetPosition(Vector2 position)
+    {
+        rectTransform.localPosition = position;
+    }
+
+    public void SetSize(Vector2 size)
+    {
+        rectTransform.sizeDelta = size;
+    }
+
+    public void SetParent(Transform parent, bool worldPositionStays = true)
+    {
+        transform.SetParent(parent, worldPositionStays);
+    }
+
+    public void PlaceOnCell(RectTransform cellTransform, Vector2 cellSize)
+    {
+        rectTransform.SetParent(cellTransform, false);
+
+        rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+        rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        rectTransform.anchoredPosition = Vector2.zero;
+        rectTransform.sizeDelta = cellSize;
+
+        SetRaycastTarget(false);
+        SetBlocksRaycasts(false);
+        if (healthBarContainer != null)
+        {
+            healthBarContainer.gameObject.SetActive(true);
+        }
+    }
+
+    public void ReturnToHand()
+    {
+        if (originalParent != null)
+        {
+            transform.SetParent(originalParent);
+            rectTransform.anchoredPosition = Vector2.zero;
+            rectTransform.sizeDelta = originalSize;
+
+            SetAlpha(1f);
+            SetBlocksRaycasts(true);
+            if (healthBarContainer != null)
+            {
+                healthBarContainer.gameObject.SetActive(false);
+            }
+        }
+    }
+
+    public void FadeOut(float duration)
+    {
+        if (cardImage != null)
+        {
+            StartCoroutine(FadeOutCoroutine(duration));
+        }
+    }
+
+    private System.Collections.IEnumerator FadeOutCoroutine(float duration)
+    {
+        Color startColor = cardImage.color;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float alpha = Mathf.Lerp(1f, 0f, elapsed / duration);
+            cardImage.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
+            yield return null;
+        }
+
+        cardImage.color = new Color(startColor.r, startColor.g, startColor.b, 0f);
+    }
+}

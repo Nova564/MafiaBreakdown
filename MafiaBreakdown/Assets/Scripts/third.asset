@@ -15,5 +15,9 @@ MonoBehaviour:
   cardName: troisieme
   cardColor: {r: 0.4056604, g: 0, b: 0.32309157, a: 1}
   defenseColor: {r: 0, g: 0.3301887, b: 0.3301887, a: 1}
-  cost: 1
-  description: test 3
+  cardSprite: {fileID: 0}
+  maxHealth: 100
+  attackDamage: 100
+  attackRange: 150
+  attackSpeed: 1
+  defenseType: 0

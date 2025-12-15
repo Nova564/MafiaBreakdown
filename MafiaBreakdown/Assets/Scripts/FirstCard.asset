@@ -15,5 +15,9 @@ MonoBehaviour:
   cardName: 1er
   cardColor: {r: 0, g: 1, b: 0.34782696, a: 1}
   defenseColor: {r: 1, g: 0.18947032, b: 0, a: 1}
-  cost: 1
-  description: test first
+  cardSprite: {fileID: 0}
+  maxHealth: 100
+  attackDamage: 100
+  attackRange: 150
+  attackSpeed: 1
+  defenseType: 0

@@ -369,6 +369,7 @@ GameObject:
   m_Component:
   - component: {fileID: 519201029}
   - component: {fileID: 519201030}
+  - component: {fileID: 519201031}
   m_Layer: 5
   m_Name: CardDeckManager
   m_TagString: Untagged
@@ -404,18 +405,32 @@ MonoBehaviour:
   m_GameObject: {fileID: 519201028}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: abe2d3ad59997454882a5d743878c3ea, type: 3}
+  m_Script: {fileID: 11500000, guid: a4824f40c325ceb45af03e636e0d2acd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  fullDeck:
+  handContainer: {fileID: 899225008}
+  cardSize: {x: 100, y: 140}
+--- !u!114 &519201031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519201028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d9f47b66f548c847a5c1f275b992928, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  deckCards:
   - {fileID: 11400000, guid: ca5ff067144d9ad4e8331fa015f9203c, type: 2}
   - {fileID: 11400000, guid: 9443bc1e3d5fce0449468e79c52e4a0f, type: 2}
   - {fileID: 11400000, guid: f07f803b274d41a45948905e0115f31c, type: 2}
   - {fileID: 11400000, guid: 7e33e414a520e454db0f5e785043bf98, type: 2}
   - {fileID: 11400000, guid: 936a84e7fa264854296283a5360a8f90, type: 2}
   handSize: 3
-  handContainer: {fileID: 899225008}
-  cardSize: {x: 100, y: 140}
+  deckView: {fileID: 519201030}
+  gridController: {fileID: 908943243}
 --- !u!1 &895183068
 GameObject:
   m_ObjectHideFlags: 0
@@ -523,7 +538,8 @@ GameObject:
   m_Component:
   - component: {fileID: 908943239}
   - component: {fileID: 908943241}
-  - component: {fileID: 908943240}
+  - component: {fileID: 908943242}
+  - component: {fileID: 908943243}
   m_Layer: 5
   m_Name: GridContainer
   m_TagString: Untagged
@@ -550,25 +566,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &908943240
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 908943238}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bdbc3a6e00d2dfc4abdfcec4e8e41cd6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  rows: 5
-  columns: 9
-  cellSize: {x: 100, y: 100}
-  spacing: {x: 10, y: 10}
-  gridContainer: {fileID: 908943239}
-  gridColor: {r: 0, g: 1, b: 0, a: 1}
-  showGizmos: 1
 --- !u!114 &908943241
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -593,6 +590,39 @@ MonoBehaviour:
   m_Spacing: {x: 10, y: 10}
   m_Constraint: 1
   m_ConstraintCount: 9
+--- !u!114 &908943242
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 908943238}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b26a3ccd5777c7c45ac14c03f4a6d7e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cellSize: {x: 100, y: 100}
+  spacing: {x: 10, y: 10}
+  gridContainer: {fileID: 908943239}
+  emptyColor: {r: 1, g: 1, b: 1, a: 0.3}
+  occupiedColor: {r: 0.5, g: 1, b: 0.5, a: 0.5}
+  hoverColor: {r: 1, g: 1, b: 0.5, a: 0.5}
+--- !u!114 &908943243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 908943238}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26adf985ec4e6bd45b869fe3294e4ffa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rows: 5
+  columns: 9
+  gridView: {fileID: 908943242}
 --- !u!1 &1308202845
 GameObject:
   m_ObjectHideFlags: 0
@@ -603,6 +633,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1308202846}
   - component: {fileID: 1308202847}
+  - component: {fileID: 1308202849}
+  - component: {fileID: 1308202848}
   m_Layer: 5
   m_Name: EnemySpawner
   m_TagString: Untagged
@@ -642,12 +674,39 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7c410d15326a7468d9201eec959afa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  gridManager: {fileID: 908943240}
+  gridController: {fileID: 908943243}
   enemyContainer: {fileID: 895183069}
-  enemyPrefab: {fileID: 8321822250827746692, guid: f69bd32715627ec41a3546cc93812c13, type: 3}
+  enemyTypes:
+  - {fileID: 11400000, guid: f14680f0910ff0846b169ba48f78ae23, type: 2}
   spawnInterval: 3
-  enemySpeed: 100
   enemySize: {x: 50, y: 50}
+--- !u!114 &1308202848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1308202845}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 444ed93bd5c77904b860d10ba1bb1cdb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1308202849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1308202845}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61212c108fb8da6438b60e770d9bba63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enemyImage: {fileID: 3437867597027948233, guid: f69bd32715627ec41a3546cc93812c13, type: 3}
+  healthBarFill: {fileID: 3437867597027948233, guid: f69bd32715627ec41a3546cc93812c13, type: 3}
+  healthBarContainer: {fileID: 895183069}
 --- !u!1 &1311668238
 GameObject:
   m_ObjectHideFlags: 0
@@ -659,6 +718,7 @@ GameObject:
   - component: {fileID: 1311668239}
   - component: {fileID: 1311668242}
   - component: {fileID: 1311668241}
+  - component: {fileID: 1311668243}
   m_Layer: 5
   m_Name: CardHand
   m_TagString: Untagged
@@ -726,6 +786,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1311668238}
   m_CullTransparentMesh: 1
+--- !u!114 &1311668243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1311668238}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4824f40c325ceb45af03e636e0d2acd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  handContainer: {fileID: 899225008}
+  cardSize: {x: 100, y: 140}
 --- !u!1 &1384731153
 GameObject:
   m_ObjectHideFlags: 0
@@ -828,37 +902,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4634752478336826928, guid: d265be71383c7904e8960c12daa84849, type: 3}
   m_PrefabInstance: {fileID: 926432536820023336}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1619889017
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1619889015}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f15f53d08640444c9002e761a381c7d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  cardImage: {fileID: 1619889020}
---- !u!114 &1619889018
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1619889015}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3dc061e3e36eac64a997225a4a0a4dae, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  deckManager: {fileID: 0}
-  slotIndex: 0
-  cardData: {fileID: 0}
-  canvas: {fileID: 0}
-  draggedInstance: {fileID: 0}
-  hasBeenUsed: 0
 --- !u!114 &1619889020 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8295784442077739669, guid: d265be71383c7904e8960c12daa84849, type: 3}
@@ -870,6 +913,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1619889023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619889015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c88874efe327aa64b8acd9fe4cd3c790, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cardImage: {fileID: 1619889020}
+  healthBarFill: {fileID: 0}
+  healthBarContainer: {fileID: 0}
 --- !u!1 &1691587864
 GameObject:
   m_ObjectHideFlags: 0
@@ -995,7 +1053,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4634752478336826928, guid: d265be71383c7904e8960c12daa84849, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.062248055
+      value: 0.06224804
       objectReference: {fileID: 0}
     - target: {fileID: 4634752478336826928, guid: d265be71383c7904e8960c12daa84849, type: 3}
       propertyPath: m_LocalScale.y
@@ -1063,10 +1121,7 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 632064728588841466, guid: d265be71383c7904e8960c12daa84849, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1619889018}
-    - targetCorrespondingSourceObject: {fileID: 632064728588841466, guid: d265be71383c7904e8960c12daa84849, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1619889017}
+      addedObject: {fileID: 1619889023}
   m_SourcePrefab: {fileID: 100100000, guid: d265be71383c7904e8960c12daa84849, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
