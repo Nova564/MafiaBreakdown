@@ -11,6 +11,7 @@ public class DefenseCardView : MonoBehaviour
     private CanvasGroup canvasGroup;
     private Transform originalParent;
     private Vector2 originalSize;
+    private int originalSiblingIndex;
 
     public RectTransform RectTransform => rectTransform;
     public CanvasGroup CanvasGroup => canvasGroup;
@@ -82,6 +83,7 @@ public class DefenseCardView : MonoBehaviour
     {
         originalParent = transform.parent;
         originalSize = rectTransform.sizeDelta;
+        originalSiblingIndex = transform.GetSiblingIndex();
 
         if (cardImage != null && cardData != null)
         {
@@ -183,13 +185,16 @@ public class DefenseCardView : MonoBehaviour
     {
         if (originalParent != null)
         {
-            transform.SetParent(originalParent);
+            transform.SetParent(originalParent, false);
+            transform.SetSiblingIndex(originalSiblingIndex);
+
             rectTransform.localScale = Vector3.one;
             rectTransform.anchoredPosition = Vector2.zero;
             rectTransform.sizeDelta = originalSize;
 
             SetAlpha(1f);
             SetBlocksRaycasts(true);
+
             if (healthBarContainer != null)
             {
                 healthBarContainer.gameObject.SetActive(false);
