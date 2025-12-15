@@ -31,8 +31,8 @@ public class CardData : ScriptableObject
     
     public float attackSpeed = 1f; // attaques par seconde
 
-    [Header("Cost")]
-    public int elexirCost = 5;
+    [Header("Elixir Cost")]
+    public int elixirCost = 5;
 
     [Header("Type")]
     public DefenseType defenseType = DefenseType.Basic;

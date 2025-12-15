@@ -10,6 +10,7 @@ public class CardDeckController : MonoBehaviour
     [Header("References")]
     [SerializeField] private DeckView deckView;
     [SerializeField] private GridController gridController;
+    [SerializeField] private ElixirController elixirController;
 
     private DeckModel deckModel;
 
@@ -66,12 +67,22 @@ public class CardDeckController : MonoBehaviour
 
     public bool TryPlaceCard(int row, int column, DefenseCardController cardController)
     {
-        if (gridController != null)
-        {
-            return gridController.TryPlaceDefense(row, column, cardController);
-        }
+        if (gridController == null || cardController == null || cardController.Model?.CardData == null)
+            return false;
 
-        return false;
+        int cost = cardController.Model.CardData.elixirCost;
+
+        if (elixirController != null && !elixirController.CanSpend(cost))
+            return false;
+
+        bool placed = gridController.TryPlaceDefense(row, column, cardController);
+        if (!placed)
+            return false;
+
+        if (elixirController != null)
+            elixirController.TrySpend(cost);
+
+        return true;
     }
 
     private IEnumerator DrawCardDelayed(int slotIndex, float delay)

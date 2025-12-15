@@ -105,7 +105,10 @@ public class GridController : MonoBehaviour
         DefenseCardController cardController = eventData.pointerDrag?.GetComponent<DefenseCardController>();
         if (cardController != null && cardController.Model.CardData != null)
         {
-            TryPlaceDefense(cellView.Row, cellView.Column, cardController);
+            if (deckController != null)
+                deckController.TryPlaceCard(cellView.Row, cellView.Column, cardController);
+            else
+                TryPlaceDefense(cellView.Row, cellView.Column, cardController);
         }
         else
         {

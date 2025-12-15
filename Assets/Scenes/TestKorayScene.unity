@@ -574,7 +574,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxElixir: 10
-  startElixir: 5
+  startElixir: 0
   regenPerSecond: 1
   elixirView: {fileID: 557568777}
 --- !u!1 &895183068
