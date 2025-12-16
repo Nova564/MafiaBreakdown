@@ -17,6 +17,9 @@ public class GridView : MonoBehaviour
     [SerializeField] private Color occupiedColor = new Color(0.5f, 1f, 0.5f, 0.5f);
     [SerializeField] private Color hoverColor = new Color(1f, 1f, 0.5f, 0.5f);
 
+    [Header("Ground Texture")]
+    [SerializeField] private Sprite cellSprite;
+
     private GridCellView[,] cellViews;
     private GridLayoutGroup gridLayoutGroup;
     private Vector2 cachedCellSize;
@@ -108,8 +111,17 @@ public class GridView : MonoBehaviour
                 Image cellImage = cellObj.AddComponent<Image>();
                 cellImage.color = emptyColor;
 
+                if (cellSprite != null)
+                {
+                    cellImage.sprite = cellSprite;
+                    cellImage.type = Image.Type.Sliced;
+                }
+
+                Color rowColor = (row % 2 == 0) ? new Color(0.9f, 0.9f, 0.9f, 1f) : new Color(1f, 1f, 1f, 1f);
+                cellImage.color = rowColor;
+
                 GridCellView cellView = cellObj.AddComponent<GridCellView>();
-                cellView.Initialize(row, col, emptyColor, occupiedColor, hoverColor);
+                cellView.Initialize(row, col, rowColor, rowColor, hoverColor);
 
                 cellViews[row, col] = cellView;
             }
