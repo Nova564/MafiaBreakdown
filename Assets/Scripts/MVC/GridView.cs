@@ -16,6 +16,7 @@ public class GridView : MonoBehaviour
     [SerializeField] private Color emptyColor = new Color(1f, 1f, 1f, 0.3f);
     [SerializeField] private Color occupiedColor = new Color(0.5f, 1f, 0.5f, 0.5f);
     [SerializeField] private Color hoverColor = new Color(1f, 1f, 0.5f, 0.5f);
+    [SerializeField][Range(-1f, 0f)] private float colorVariation = 0.5f;
 
     [Header("Ground Texture")]
     [SerializeField] private Sprite cellSprite;
@@ -103,7 +104,7 @@ public class GridView : MonoBehaviour
         {
             for (int col = 0; col < columns; col++)
             {
-                GameObject cellObj = new GameObject($"Cell_{row}_{col}"); //debug name
+                GameObject cellObj = new GameObject($"Cell_{row}_{col}");
                 cellObj.transform.SetParent(gridContainer);
                 RectTransform cellRect = cellObj.AddComponent<RectTransform>();
                 cellRect.localScale = Vector3.one;
@@ -117,7 +118,13 @@ public class GridView : MonoBehaviour
                     cellImage.type = Image.Type.Sliced;
                 }
 
-                Color rowColor = (row % 2 == 0) ? new Color(0.9f, 0.9f, 0.9f, 1f) : new Color(1f, 1f, 1f, 1f);
+                bool isEvenRow = row % 2 == 0;
+
+                float baseValue = isEvenRow ? 0.9f : 1f;
+                float variation = Random.Range(-0.06f, 0f);
+
+                float finalValue = Mathf.Clamp01(baseValue + variation);
+                Color rowColor = new Color(finalValue, finalValue, finalValue, 1f);
                 cellImage.color = rowColor;
 
                 GridCellView cellView = cellObj.AddComponent<GridCellView>();

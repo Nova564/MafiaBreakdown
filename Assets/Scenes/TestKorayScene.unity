@@ -564,6 +564,7 @@ MonoBehaviour:
   emptyColor: {r: 1, g: 1, b: 1, a: 0.3}
   occupiedColor: {r: 1, g: 1, b: 1, a: 0.5}
   hoverColor: {r: 1, g: 1, b: 1, a: 0.47058824}
+  colorVariation: -0.5
   cellSprite: {fileID: -4029234786054821034, guid: f390e52aeeafb4d4d8bb0e81511468a6, type: 3}
 --- !u!114 &908943243
 MonoBehaviour:
