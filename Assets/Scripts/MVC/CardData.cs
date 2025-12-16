@@ -21,6 +21,8 @@ public class CardData : ScriptableObject
 
     [Header("Basic Info")]
     public string cardName;
+    [TextArea(3, 6)]
+    public string description;
     public DefenseType defenseType;
     public int elixirCost;
 

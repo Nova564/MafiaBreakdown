@@ -1,7 +1,8 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
-public class DefenseCardView : MonoBehaviour
+public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private Image cardImage;
     [SerializeField] private Image healthBarFill;
@@ -11,6 +12,7 @@ public class DefenseCardView : MonoBehaviour
     private CanvasGroup canvasGroup;
     private Transform originalParent;
     private int originalSiblingIndex;
+    private DefenseCardController controller;
 
     public RectTransform RectTransform => rectTransform;
     public CanvasGroup CanvasGroup => canvasGroup;
@@ -28,6 +30,8 @@ public class DefenseCardView : MonoBehaviour
 
         if (cardImage == null)
             cardImage = GetComponent<Image>();
+
+        controller = GetComponent<DefenseCardController>();
 
         SetupHealthBar();
     }
@@ -73,6 +77,22 @@ public class DefenseCardView : MonoBehaviour
             fillRect.localScale = Vector3.one;
 
             healthBarContainer.gameObject.SetActive(false);
+        }
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (CardInspectController.Instance != null && controller != null)
+        {
+            CardInspectController.Instance.SetHoveredCard(controller);
+        }
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (CardInspectController.Instance != null && controller != null)
+        {
+            CardInspectController.Instance.ClearHoveredCard(controller);
         }
     }
 
