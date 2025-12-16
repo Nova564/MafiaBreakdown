@@ -665,6 +665,7 @@ MonoBehaviour:
   enemyImage: {fileID: 3437867597027948233, guid: f69bd32715627ec41a3546cc93812c13, type: 3}
   healthBarFill: {fileID: 3437867597027948233, guid: f69bd32715627ec41a3546cc93812c13, type: 3}
   healthBarContainer: {fileID: 895183069}
+  enemySprite: {fileID: 4723107735738678597, guid: 086b63c853ad10a4086c650d1a2fa849, type: 3}
 --- !u!1 &1311668238
 GameObject:
   m_ObjectHideFlags: 0

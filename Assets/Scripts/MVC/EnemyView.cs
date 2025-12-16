@@ -62,18 +62,21 @@ public class EnemyView : MonoBehaviour
             healthBarContainer.sizeDelta = new Vector2(0, 5);
             healthBarContainer.localScale = Vector3.one;
 
-            GameObject bgObj = new GameObject("Background");
-            bgObj.transform.SetParent(healthBarContainer);
-            Image bg = bgObj.AddComponent<Image>();
-            bg.color = Color.red;
-            RectTransform bgRect = bg.rectTransform;
-            bgRect.anchorMin = Vector2.zero;
-            bgRect.anchorMax = Vector2.one;
-            bgRect.sizeDelta = Vector2.zero;
-            bgRect.localScale = Vector3.one;
+            //GameObject bgObj = new GameObject("Background");
+            //bgObj.transform.SetParent(healthBarContainer);
+            
+            //Image bg = bgObj.AddComponent<Image>();
+            //bg.color = Color.red;
+
+            //RectTransform bgRect = bg.rectTransform;
+            //bgRect.anchorMin = Vector2.zero;
+            //bgRect.anchorMax = Vector2.one;
+            //bgRect.sizeDelta = Vector2.zero;
+            //bgRect.localScale = Vector3.one;
 
             GameObject fillObj = new GameObject("Fill");
             fillObj.transform.SetParent(healthBarContainer);
+
             healthBarFill = fillObj.AddComponent<Image>();
             healthBarFill.color = Color.green;
             healthBarFill.type = Image.Type.Filled;
@@ -100,6 +103,7 @@ public class EnemyView : MonoBehaviour
             {
                 enemyImage.sprite = enemyData.enemySprite;
                 enemyImage.color = Color.white;
+                enemyImage.preserveAspect = true;
             }
             else
             {

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TestEnemy
   m_EditorClassIdentifier: 
   enemyName: Basic Enemy
-  enemySprite: {fileID: 0}
+  enemySprite: {fileID: 4723107735738678597, guid: 086b63c853ad10a4086c650d1a2fa849, type: 3}
   enemyColor: {r: 1, g: 0, b: 0, a: 1}
   maxHealth: 100
   moveSpeed: 100
@@ -24,7 +24,7 @@ MonoBehaviour:
   enemyType: 0
   canAttackDefenses: 1
   stopsAtDefenses: 1
-  idleSprite: {fileID: 0}
-  walkSprite: {fileID: 0}
-  attackSprite: {fileID: 0}
-  deathSprite: {fileID: 0}
+  idleSprite: {fileID: 4723107735738678597, guid: 086b63c853ad10a4086c650d1a2fa849, type: 3}
+  walkSprite: {fileID: 4035959289877228764, guid: 33623e64d289f0d42b8214137df350a1, type: 3}
+  attackSprite: {fileID: -7763475090823894447, guid: 85b2dc22e471f404d9fa7c56b889dca0, type: 3}
+  deathSprite: {fileID: -1057675302478342458, guid: 09d940ae0b3aa6944a82652ae3b94015, type: 3}
