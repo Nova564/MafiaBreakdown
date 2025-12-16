@@ -111,6 +111,8 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
             cardImage.color = cardData.cardColor;
             cardImage.raycastTarget = true;
         }
+
+        gameObject.SetActive(true);
     }
 
     public void SetHealthPercent(float percent)
@@ -232,6 +234,8 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         rectTransform.localRotation = Quaternion.identity;
 
         rectTransform.position = worldPosition;
+
+        gameObject.SetActive(true);
     }
 
     public void PlaceOnCell(RectTransform cellTransform, Vector2 cellSize)
@@ -256,6 +260,8 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         {
             healthBarContainer.gameObject.SetActive(true);
         }
+
+        gameObject.SetActive(true);
     }
 
     public void ReturnToHand()
@@ -273,11 +279,16 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
             SetAlpha(1f);
             SetBlocksRaycasts(true);
+            SetRaycastTarget(true);
 
             if (healthBarContainer != null)
             {
                 healthBarContainer.gameObject.SetActive(false);
             }
+
+            gameObject.SetActive(true);
+
+            Canvas.ForceUpdateCanvases();
         }
     }
 
