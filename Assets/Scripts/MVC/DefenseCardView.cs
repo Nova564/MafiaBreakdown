@@ -87,10 +87,8 @@ public class DefenseCardView : MonoBehaviour
             {
                 cardImage.sprite = cardData.cardSprite;
             }
-            else
-            {
-                cardImage.color = cardData.cardColor;
-            }
+
+            cardImage.color = cardData.cardColor;
             cardImage.raycastTarget = true;
         }
     }

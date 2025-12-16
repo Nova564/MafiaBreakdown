@@ -9,6 +9,9 @@ public class DeckView : MonoBehaviour
     [Header("Card Settings")]
     [SerializeField] private float cardWidthRatio = 0.7f;
 
+    [Header("Default Prefab")]
+    [SerializeField] private GameObject defaultCardPrefab;
+
     private DefenseCardController[] cardControllers;
     private GameObject[] placeholderSlots;
 
@@ -28,18 +31,17 @@ public class DeckView : MonoBehaviour
 
             RectTransform placeholderRect = placeholder.AddComponent<RectTransform>();
             placeholderRect.sizeDelta = new Vector2(cardWidth, containerHeight);
-            placeholderRect.localScale = Vector3.one; // Forcer la scale à 1
+            placeholderRect.localScale = Vector3.one;
 
             LayoutElement layoutElement = placeholder.AddComponent<LayoutElement>();
             layoutElement.preferredWidth = cardWidth;
             layoutElement.preferredHeight = containerHeight;
-            layoutElement.flexibleWidth = 0f; // Empêcher l'expansion en largeur
-            layoutElement.flexibleHeight = 0f; // Empêcher l'expansion en hauteur
+            layoutElement.flexibleWidth = 0f;
+            layoutElement.flexibleHeight = 0f;
 
             placeholderSlots[i] = placeholder;
         }
 
-        // Forcer la reconstruction du layout
         Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate(containerRect);
     }
@@ -60,27 +62,35 @@ public class DeckView : MonoBehaviour
             cardControllers[slotIndex] = null;
         }
 
-        RectTransform containerRect = handContainer as RectTransform;
-        float containerHeight = containerRect.rect.height;
-        float cardWidth = containerHeight * cardWidthRatio;
+        GameObject prefabToUse = cardData.cardPrefab != null ? cardData.cardPrefab : defaultCardPrefab;
 
-        GameObject cardObj = new GameObject($"Card_{cardData.cardName}");
-        cardObj.transform.SetParent(placeholderSlots[slotIndex].transform, false);
+        if (prefabToUse == null)
+        {
+            return;
+        }
 
-        RectTransform cardRect = cardObj.AddComponent<RectTransform>();
-        cardRect.anchorMin = Vector2.zero;
-        cardRect.anchorMax = Vector2.one;
-        cardRect.sizeDelta = Vector2.zero;
-        cardRect.anchoredPosition = Vector2.zero;
-        cardRect.localScale = Vector3.one; // Forcer la scale à 1
+        GameObject cardObj = Instantiate(prefabToUse, placeholderSlots[slotIndex].transform);
+        cardObj.name = $"Card_{cardData.cardName}";
 
-        Image cardImage = cardObj.AddComponent<Image>();
-        cardImage.color = cardData.cardColor;
+        RectTransform cardRect = cardObj.GetComponent<RectTransform>();
+        if (cardRect != null)
+        {
+            cardRect.anchorMin = Vector2.zero;
+            cardRect.anchorMax = Vector2.one;
+            cardRect.sizeDelta = Vector2.zero;
+            cardRect.anchoredPosition = Vector2.zero;
+            cardRect.localScale = Vector3.one;
+        }
 
-        CanvasGroup canvasGroup = cardObj.AddComponent<CanvasGroup>();
+        DefenseCardView cardView = cardObj.GetComponent<DefenseCardView>();
+        DefenseCardController cardController = cardObj.GetComponent<DefenseCardController>();
 
-        DefenseCardView cardView = cardObj.AddComponent<DefenseCardView>();
-        DefenseCardController cardController = cardObj.AddComponent<DefenseCardController>();
+        if (cardController == null)
+        {
+            Debug.LogError($"[DeckView] DefenseCardController manquant sur le prefab");
+            Destroy(cardObj);
+            return;
+        }
 
         cardController.Initialize(cardData, slotIndex, controller);
 
@@ -96,12 +106,5 @@ public class DeckView : MonoBehaviour
         {
             cardControllers[slotIndex] = null;
         }
-    }
-
-    public DefenseCardController GetCardController(int slotIndex)
-    {
-        if (slotIndex >= 0 && slotIndex < cardControllers.Length)
-            return cardControllers[slotIndex];
-        return null;
     }
 }
