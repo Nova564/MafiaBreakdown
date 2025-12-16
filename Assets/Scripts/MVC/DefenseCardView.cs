@@ -21,7 +21,7 @@ public class DefenseCardView : MonoBehaviour
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
-        rectTransform.localScale = Vector3.one; 
+        rectTransform.localScale = Vector3.one;
 
         canvasGroup = GetComponent<CanvasGroup>();
 
@@ -38,7 +38,6 @@ public class DefenseCardView : MonoBehaviour
     {
         if (healthBarContainer == null)
         {
-            // même chose que pour l'ennemi creation dynamique de la barre de vie
             GameObject healthBarObj = new GameObject("HealthBar");
             healthBarObj.transform.SetParent(transform);
 
@@ -82,12 +81,19 @@ public class DefenseCardView : MonoBehaviour
     public void Initialize(CardData cardData)
     {
         originalParent = transform.parent;
-        originalSize = rectTransform.sizeDelta;
+        originalSize = rectTransform.rect.size;
         originalSiblingIndex = transform.GetSiblingIndex();
 
         if (cardImage != null && cardData != null)
         {
-            cardImage.color = cardData.cardColor;
+            if (cardData.cardSprite != null)
+            {
+                cardImage.sprite = cardData.cardSprite;
+            }
+            else
+            {
+                cardImage.color = cardData.cardColor;
+            }
             cardImage.raycastTarget = true;
         }
     }
@@ -159,7 +165,7 @@ public class DefenseCardView : MonoBehaviour
     public void SetParent(Transform parent, bool worldPositionStays = true)
     {
         transform.SetParent(parent, worldPositionStays);
-        rectTransform.localScale = Vector3.one; 
+        rectTransform.localScale = Vector3.one;
     }
 
     public void PlaceOnCell(RectTransform cellTransform, Vector2 cellSize)
@@ -188,9 +194,11 @@ public class DefenseCardView : MonoBehaviour
             transform.SetParent(originalParent, false);
             transform.SetSiblingIndex(originalSiblingIndex);
 
-            rectTransform.localScale = Vector3.one;
+            rectTransform.anchorMin = Vector2.zero;
+            rectTransform.anchorMax = Vector2.one;
+            rectTransform.sizeDelta = Vector2.zero;
             rectTransform.anchoredPosition = Vector2.zero;
-            rectTransform.sizeDelta = originalSize;
+            rectTransform.localScale = Vector3.one;
 
             SetAlpha(1f);
             SetBlocksRaycasts(true);

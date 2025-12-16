@@ -255,10 +255,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1311668239}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.26114726, y: -0.0000051385873}
+  m_AnchorMax: {x: 0.72364885, y: 1.0000039}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &519201030
 MonoBehaviour:
@@ -273,7 +273,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   handContainer: {fileID: 899225008}
-  cardSize: {x: 100, y: 140}
+  cardWidthRatio: 0.7
 --- !u!114 &519201031
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -295,6 +295,7 @@ MonoBehaviour:
   handSize: 3
   deckView: {fileID: 519201030}
   gridController: {fileID: 908943243}
+  elixirController: {fileID: 0}
 --- !u!1 &895183068
 GameObject:
   m_ObjectHideFlags: 0
@@ -361,10 +362,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1311668239}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2.6, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchorMin: {x: 0.26114774, y: -0.000011718497}
+  m_AnchorMax: {x: 0.7650555, y: 1.0000038}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &899225009
 MonoBehaviour:
@@ -389,7 +390,7 @@ MonoBehaviour:
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
   m_ChildControlHeight: 1
-  m_ChildScaleWidth: 1
+  m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
 --- !u!1 &908943238
@@ -608,8 +609,8 @@ RectTransform:
   - {fileID: 899225008}
   m_Father: {fileID: 435890997}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.47395834, y: 0.09861918}
-  m_AnchorMax: {x: 0.5260417, y: 0.14949127}
+  m_AnchorMin: {x: 0.44831958, y: -0.0000001220981}
+  m_AnchorMax: {x: 0.5516785, y: 0.22349435}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -664,7 +665,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   handContainer: {fileID: 899225008}
-  cardSize: {x: 100, y: 140}
+  cardWidthRatio: 0.7
 --- !u!1 &1384731153
 GameObject:
   m_ObjectHideFlags: 0

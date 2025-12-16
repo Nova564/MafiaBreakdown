@@ -7,13 +7,35 @@ public class DeckView : MonoBehaviour
     [SerializeField] private Transform handContainer;
 
     [Header("Card Settings")]
-    [SerializeField] private Vector2 cardSize = new Vector2(100f, 140f);
+    [SerializeField] private float cardWidthRatio = 0.7f;
 
     private DefenseCardController[] cardControllers;
+    private GameObject[] placeholderSlots;
 
     public void Initialize(int handSize)
     {
         cardControllers = new DefenseCardController[handSize];
+        placeholderSlots = new GameObject[handSize];
+
+        RectTransform containerRect = handContainer as RectTransform;
+        float containerHeight = containerRect.rect.height;
+        float cardWidth = containerHeight * cardWidthRatio;
+
+        for (int i = 0; i < handSize; i++)
+        {
+            GameObject placeholder = new GameObject($"Slot_{i}");
+            placeholder.transform.SetParent(handContainer);
+
+            RectTransform placeholderRect = placeholder.AddComponent<RectTransform>();
+            placeholderRect.sizeDelta = new Vector2(cardWidth, containerHeight);
+
+            LayoutElement layoutElement = placeholder.AddComponent<LayoutElement>();
+            layoutElement.preferredWidth = cardWidth;
+            layoutElement.preferredHeight = containerHeight;
+            layoutElement.flexibleHeight = 1f;
+
+            placeholderSlots[i] = placeholder;
+        }
     }
 
     public void DisplayCard(int slotIndex, CardData cardData, CardDeckController controller)
@@ -25,27 +47,30 @@ public class DeckView : MonoBehaviour
 
         if (cardControllers[slotIndex] != null)
         {
-            if (cardControllers[slotIndex].transform.parent == handContainer)
+            if (cardControllers[slotIndex].transform.parent == placeholderSlots[slotIndex].transform)
             {
                 Destroy(cardControllers[slotIndex].gameObject);
             }
             cardControllers[slotIndex] = null;
         }
 
-        GameObject cardObj = new GameObject($"Card_{cardData.cardName}");//nom cartes
-        cardObj.transform.SetParent(handContainer);
+        RectTransform containerRect = handContainer as RectTransform;
+        float containerHeight = containerRect.rect.height;
+        float cardWidth = containerHeight * cardWidthRatio;
+
+        GameObject cardObj = new GameObject($"Card_{cardData.cardName}");
+        cardObj.transform.SetParent(placeholderSlots[slotIndex].transform);
 
         RectTransform cardRect = cardObj.AddComponent<RectTransform>();
-        cardRect.sizeDelta = cardSize;
+        cardRect.anchorMin = Vector2.zero;
+        cardRect.anchorMax = Vector2.one;
+        cardRect.sizeDelta = Vector2.zero;
+        cardRect.anchoredPosition = Vector2.zero;
 
         Image cardImage = cardObj.AddComponent<Image>();
         cardImage.color = cardData.cardColor;
 
         CanvasGroup canvasGroup = cardObj.AddComponent<CanvasGroup>();
-
-        LayoutElement layoutElement = cardObj.AddComponent<LayoutElement>();
-        layoutElement.preferredWidth = cardSize.x;
-        layoutElement.preferredHeight = cardSize.y;
 
         DefenseCardView cardView = cardObj.AddComponent<DefenseCardView>();
         DefenseCardController cardController = cardObj.AddComponent<DefenseCardController>();

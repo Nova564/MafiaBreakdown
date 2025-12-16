@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: fifth
   m_EditorClassIdentifier: 
   cardName: 5eme
-  cardColor: {r: 0, g: 0, b: 0, a: 1}
-  defenseColor: {r: 0.1827594, g: 1, b: 0, a: 1}
-  cardSprite: {fileID: 0}
+  cardColor: {r: 1, g: 1, b: 1, a: 1}
+  defenseColor: {r: 0.9528302, g: 0.9528302, b: 0.9528302, a: 1}
+  cardSprite: {fileID: 21300000, guid: 572d2bf1ca1ced442a1755df33a8ca46, type: 3}
   maxHealth: 100
   attackDamage: 1
   attackRangePercent: 14.35045
   attackRange: 100
   attackSpeed: 1
-  elexirCost: 5
+  elixirCost: 5
   defenseType: 0
