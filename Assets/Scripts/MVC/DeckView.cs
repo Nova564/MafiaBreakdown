@@ -24,18 +24,24 @@ public class DeckView : MonoBehaviour
         for (int i = 0; i < handSize; i++)
         {
             GameObject placeholder = new GameObject($"Slot_{i}");
-            placeholder.transform.SetParent(handContainer);
+            placeholder.transform.SetParent(handContainer, false);
 
             RectTransform placeholderRect = placeholder.AddComponent<RectTransform>();
             placeholderRect.sizeDelta = new Vector2(cardWidth, containerHeight);
+            placeholderRect.localScale = Vector3.one; // Forcer la scale à 1
 
             LayoutElement layoutElement = placeholder.AddComponent<LayoutElement>();
             layoutElement.preferredWidth = cardWidth;
             layoutElement.preferredHeight = containerHeight;
-            layoutElement.flexibleHeight = 1f;
+            layoutElement.flexibleWidth = 0f; // Empêcher l'expansion en largeur
+            layoutElement.flexibleHeight = 0f; // Empêcher l'expansion en hauteur
 
             placeholderSlots[i] = placeholder;
         }
+
+        // Forcer la reconstruction du layout
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(containerRect);
     }
 
     public void DisplayCard(int slotIndex, CardData cardData, CardDeckController controller)
@@ -59,13 +65,14 @@ public class DeckView : MonoBehaviour
         float cardWidth = containerHeight * cardWidthRatio;
 
         GameObject cardObj = new GameObject($"Card_{cardData.cardName}");
-        cardObj.transform.SetParent(placeholderSlots[slotIndex].transform);
+        cardObj.transform.SetParent(placeholderSlots[slotIndex].transform, false);
 
         RectTransform cardRect = cardObj.AddComponent<RectTransform>();
         cardRect.anchorMin = Vector2.zero;
         cardRect.anchorMax = Vector2.one;
         cardRect.sizeDelta = Vector2.zero;
         cardRect.anchoredPosition = Vector2.zero;
+        cardRect.localScale = Vector3.one; // Forcer la scale à 1
 
         Image cardImage = cardObj.AddComponent<Image>();
         cardImage.color = cardData.cardColor;
@@ -79,6 +86,7 @@ public class DeckView : MonoBehaviour
 
         cardControllers[slotIndex] = cardController;
 
+        Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate(handContainer as RectTransform);
     }
 

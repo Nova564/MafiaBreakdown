@@ -11,7 +11,8 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
     private float attackTimer;
 
     [Header("Drag Settings")]
-    [SerializeField][Range(0.5f, 1.5f)] private float dragSizeMultiplier = 0.8f; //taille pdt le drag
+    [SerializeField][Range(0.5f, 1.5f)] private float dragWidthMultiplier = 0.7f;
+    [SerializeField][Range(0.5f, 1.5f)] private float dragHeightMultiplier = 0.7f;
 
     public DefenseCardModel Model => model;
     public DefenseCardView View => view;
@@ -32,7 +33,6 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
 
         view.Initialize(cardData);
 
-        // listeners
         model.OnPlacedStateChanged += OnPlacedStateChanged;
         model.OnDraggingStateChanged += OnDraggingStateChanged;
         model.OnHealthChanged += OnHealthChanged;
@@ -45,7 +45,6 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
     {
         if (!model.IsPlaced || model.IsDestroyed) return;
 
-        // attaque les ennemis a portée je voulais faire un test pour si c'était un mur avoir une reaction différente je sais pas quoi encore
         if (model.CardData.defenseType != DefenseType.Wall)
         {
             AttackEnemiesInRange();
@@ -61,7 +60,6 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         {
             attackTimer = 0f;
 
-            // ennemi le + proche
             EnemyController nearestEnemy = FindNearestEnemyInRange();
 
             if (nearestEnemy != null)
@@ -75,11 +73,9 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
     {
         if (gridController == null)
         {
-            Debug.LogWarning($"[DefenseCardController] le gridcontroller est nulle a la ligne : ({model.Row} et colonne : {model.Column})");
             return null;
         }
 
-        // récup tout les ennemis actif on pourrait faire nso effets de weathert ici
         EnemySpawner spawner = FindFirstObjectByType<EnemySpawner>();
         if (spawner == null)
         {
@@ -124,11 +120,8 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
 
         view.SetColor(model.CardData.defenseColor);
         view.SetRaycastTarget(false);
-        view.SetParent(canvas.transform, true);
 
-        // Calculer la taille de drag en fonction de la taille originale (responsive)
-        Vector2 dragSize = view.OriginalSize * dragSizeMultiplier;
-        view.SetSize(dragSize);
+        view.PrepareForDrag(canvas.transform, dragWidthMultiplier, dragHeightMultiplier);
 
         view.SetAlpha(0.6f);
         view.SetBlocksRaycasts(false);
@@ -173,7 +166,6 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
 
         if (!model.IsPlaced)
         {
-            Debug.Log($"[DefenseCardController] pas pu être posé retourne à la main");
             view.SetColor(model.CardData.cardColor);
             view.SetRaycastTarget(true);
             view.ReturnToHand();
@@ -194,13 +186,10 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
 
     private void OnPlacedStateChanged(bool isPlaced)
     {
-        //gérer le state placed ici au besoin
-
     }
 
     private void OnDraggingStateChanged(bool isDragging)
     {
-        //gérer le state dragging ici au besoin
     }
 
     private void OnHealthChanged(float newHealth)
@@ -210,7 +199,6 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
 
     private void OnDestroyed()
     {
-        Debug.Log($"[DefenseCardController] défense détruite");
         if (gridController != null)
         {
             gridController.RemoveDefense(model.Row, model.Column);
