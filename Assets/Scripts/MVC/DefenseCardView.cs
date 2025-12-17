@@ -1,7 +1,8 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
-public class DefenseCardView : MonoBehaviour
+public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private Image cardImage;
     [SerializeField] private Image healthBarFill;
@@ -10,18 +11,17 @@ public class DefenseCardView : MonoBehaviour
     private RectTransform rectTransform;
     private CanvasGroup canvasGroup;
     private Transform originalParent;
-    private Vector2 originalSize;
     private int originalSiblingIndex;
+    private DefenseCardController controller;
 
     public RectTransform RectTransform => rectTransform;
     public CanvasGroup CanvasGroup => canvasGroup;
     public Transform OriginalParent => originalParent;
-    public Vector2 OriginalSize => originalSize;
 
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
-        rectTransform.localScale = Vector3.one; 
+        rectTransform.localScale = Vector3.one;
 
         canvasGroup = GetComponent<CanvasGroup>();
 
@@ -31,6 +31,8 @@ public class DefenseCardView : MonoBehaviour
         if (cardImage == null)
             cardImage = GetComponent<Image>();
 
+        controller = GetComponent<DefenseCardController>();
+
         SetupHealthBar();
     }
 
@@ -38,9 +40,8 @@ public class DefenseCardView : MonoBehaviour
     {
         if (healthBarContainer == null)
         {
-            // même chose que pour l'ennemi creation dynamique de la barre de vie
             GameObject healthBarObj = new GameObject("HealthBar");
-            healthBarObj.transform.SetParent(transform);
+            healthBarObj.transform.SetParent(transform, false);
 
             healthBarContainer = healthBarObj.AddComponent<RectTransform>();
             healthBarContainer.anchorMin = new Vector2(0, 1);
@@ -51,7 +52,7 @@ public class DefenseCardView : MonoBehaviour
             healthBarContainer.localScale = Vector3.one;
 
             GameObject bgObj = new GameObject("Background");
-            bgObj.transform.SetParent(healthBarContainer);
+            bgObj.transform.SetParent(healthBarContainer, false);
             Image bg = bgObj.AddComponent<Image>();
             bg.color = new Color(0.2f, 0.2f, 0.2f, 0.8f);
             RectTransform bgRect = bg.rectTransform;
@@ -61,7 +62,7 @@ public class DefenseCardView : MonoBehaviour
             bgRect.localScale = Vector3.one;
 
             GameObject fillObj = new GameObject("Fill");
-            fillObj.transform.SetParent(healthBarContainer);
+            fillObj.transform.SetParent(healthBarContainer, false);
             healthBarFill = fillObj.AddComponent<Image>();
             healthBarFill.color = Color.cyan;
             healthBarFill.type = Image.Type.Filled;
@@ -79,17 +80,39 @@ public class DefenseCardView : MonoBehaviour
         }
     }
 
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (CardInspectController.Instance != null && controller != null)
+        {
+            CardInspectController.Instance.SetHoveredCard(controller);
+        }
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (CardInspectController.Instance != null && controller != null)
+        {
+            CardInspectController.Instance.ClearHoveredCard(controller);
+        }
+    }
+
     public void Initialize(CardData cardData)
     {
         originalParent = transform.parent;
-        originalSize = rectTransform.sizeDelta;
         originalSiblingIndex = transform.GetSiblingIndex();
 
         if (cardImage != null && cardData != null)
         {
+            if (cardData.cardSprite != null)
+            {
+                cardImage.sprite = cardData.cardSprite;
+            }
+
             cardImage.color = cardData.cardColor;
             cardImage.raycastTarget = true;
         }
+
+        gameObject.SetActive(true);
     }
 
     public void SetHealthPercent(float percent)
@@ -159,7 +182,60 @@ public class DefenseCardView : MonoBehaviour
     public void SetParent(Transform parent, bool worldPositionStays = true)
     {
         transform.SetParent(parent, worldPositionStays);
-        rectTransform.localScale = Vector3.one; 
+        rectTransform.localScale = Vector3.one;
+    }
+
+    public void PrepareForDrag(Transform dragParent, float widthMultiplier, float heightMultiplier)
+    {
+        Vector2 currentSize = Vector2.zero;
+
+        if (originalParent != null)
+        {
+            LayoutElement layoutElement = originalParent.GetComponent<LayoutElement>();
+            if (layoutElement != null)
+            {
+                currentSize = new Vector2(layoutElement.preferredWidth, layoutElement.preferredHeight);
+            }
+            else
+            {
+                RectTransform parentRect = originalParent as RectTransform;
+                if (parentRect != null)
+                {
+                    currentSize = parentRect.rect.size;
+                }
+                else
+                {
+                    currentSize = rectTransform.rect.size;
+                }
+            }
+        }
+        else
+        {
+            currentSize = rectTransform.rect.size;
+        }
+
+        Vector2 dragSize = new Vector2(
+            currentSize.x * widthMultiplier,
+            currentSize.y * heightMultiplier
+        );
+
+        Vector3 worldPosition = rectTransform.position;
+
+        transform.SetParent(dragParent, false);
+
+        rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+        rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        rectTransform.pivot = new Vector2(0.5f, 0.5f);
+
+        rectTransform.sizeDelta = dragSize;
+        rectTransform.anchoredPosition = Vector2.zero;
+
+        rectTransform.localScale = Vector3.one;
+        rectTransform.localRotation = Quaternion.identity;
+
+        rectTransform.position = worldPosition;
+
+        gameObject.SetActive(true);
     }
 
     public void PlaceOnCell(RectTransform cellTransform, Vector2 cellSize)
@@ -169,9 +245,14 @@ public class DefenseCardView : MonoBehaviour
         rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
         rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
         rectTransform.pivot = new Vector2(0.5f, 0.5f);
+
         rectTransform.anchoredPosition = Vector2.zero;
+        rectTransform.localRotation = Quaternion.identity;
         rectTransform.localScale = Vector3.one;
+
         rectTransform.sizeDelta = cellSize;
+
+        Canvas.ForceUpdateCanvases();
 
         SetRaycastTarget(false);
         SetBlocksRaycasts(false);
@@ -179,6 +260,8 @@ public class DefenseCardView : MonoBehaviour
         {
             healthBarContainer.gameObject.SetActive(true);
         }
+
+        gameObject.SetActive(true);
     }
 
     public void ReturnToHand()
@@ -188,17 +271,24 @@ public class DefenseCardView : MonoBehaviour
             transform.SetParent(originalParent, false);
             transform.SetSiblingIndex(originalSiblingIndex);
 
-            rectTransform.localScale = Vector3.one;
+            rectTransform.anchorMin = Vector2.zero;
+            rectTransform.anchorMax = Vector2.one;
+            rectTransform.sizeDelta = Vector2.zero;
             rectTransform.anchoredPosition = Vector2.zero;
-            rectTransform.sizeDelta = originalSize;
+            rectTransform.localScale = Vector3.one;
 
             SetAlpha(1f);
             SetBlocksRaycasts(true);
+            SetRaycastTarget(true);
 
             if (healthBarContainer != null)
             {
                 healthBarContainer.gameObject.SetActive(false);
             }
+
+            gameObject.SetActive(true);
+
+            Canvas.ForceUpdateCanvases();
         }
     }
 
