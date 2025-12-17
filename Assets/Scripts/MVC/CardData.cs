@@ -16,6 +16,12 @@ public class CardData : ScriptableObject
     public Color cardColor = Color.white;
     public Color defenseColor = Color.blue;
 
+    [Header("Defense Sprite")]
+    [Tooltip("Sprite de la défense une fois posée sur la grille")]
+    public Sprite defenseSprite;
+    [Tooltip("Prefab d'effet de summon (optionnel)")]
+    public GameObject summonEffectPrefab;
+
     [Header("Prefab")]
     public GameObject cardPrefab;
 
