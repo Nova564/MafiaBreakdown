@@ -11,10 +11,16 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
     private CardDeckController deckController;
     private GridController gridController;
     private float attackTimer;
+    private Animator animator;
 
     [Header("Drag Settings")]
     [SerializeField][Range(0.5f, 1.5f)] private float dragWidthMultiplier = 0.7f;
     [SerializeField][Range(0.5f, 1.5f)] private float dragHeightMultiplier = 0.7f;
+
+    [Header("Drag Animation Settings")]
+    [SerializeField][Range(0.8f, 1.0f)] private float dragScaleMin = 0.9f;
+    [SerializeField][Range(1.0f, 1.3f)] private float dragScaleMax = 1.2f;
+    [SerializeField][Range(1f, 10f)] private float dragScaleSpeed = 5f;
 
     [Header("Summon Settings")]
     [SerializeField] private float cardFadeOutDuration = 0.5f;
@@ -32,6 +38,7 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
     private void Awake()
     {
         view = GetComponent<DefenseCardView>();
+        animator = GetComponent<Animator>();
         canvas = FindFirstObjectByType<Canvas>();
     }
 
@@ -47,10 +54,27 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
 
         model.OnPlacedStateChanged += OnPlacedStateChanged;
         model.OnDraggingStateChanged += OnDraggingStateChanged;
+        model.OnHoveringStateChanged += OnHoveringStateChanged;
         model.OnHealthChanged += OnHealthChanged;
         model.OnDestroyed += OnDestroyed;
 
         attackTimer = 0f;
+
+        if (animator != null)
+        {
+            StartCoroutine(TriggerSpawnAnimationOnce());
+        }
+    }
+
+    private IEnumerator TriggerSpawnAnimationOnce()
+    {
+        yield return null;
+
+        if (animator != null)
+        {
+            animator.SetTrigger("IsSpawning");
+            model.MarkSpawnAnimationPlayed();
+        }
     }
 
     private void Update()
@@ -129,11 +153,33 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         model.TakeDamage(damage);
     }
 
+    public void OnPointerEnter()
+    {
+        if (!model.IsPlaced && !model.IsDragging)
+        {
+            model.SetHovering(true);
+        }
+    }
+
+    public void OnPointerExit()
+    {
+        if (model.IsHovering)
+        {
+            model.SetHovering(false);
+        }
+    }
+
     public void OnBeginDrag(PointerEventData eventData)
     {
         if (model.IsPlaced || canvas == null || view == null) return;
 
         model.SetDragging(true);
+        model.SetHovering(false);
+
+        if (animator != null)
+        {
+            animator.enabled = false;
+        }
 
         view.SetColor(model.CardData.defenseColor);
         view.SetRaycastTarget(false);
@@ -150,6 +196,8 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
             out Vector2 localPoint
         );
         view.SetPosition(localPoint);
+
+        StartCoroutine(DragScaleAnimation());
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -170,6 +218,11 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         if (model.IsPlaced || view == null) return;
 
         model.SetDragging(false);
+
+        if (animator != null)
+        {
+            animator.enabled = true;
+        }
 
         view.SetAlpha(1f);
         view.SetBlocksRaycasts(true);
@@ -199,6 +252,12 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
 
         gridController = grid;
         model.SetPlaced(true, row, column);
+
+        if (animator != null)
+        {
+            animator.enabled = false;
+        }
+
         view.PlaceOnCell(cellTransform, cellSize);
         view.SetAlpha(1f);
 
@@ -232,15 +291,46 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
 
         model.OnHealthChanged -= OnHealthChanged;
         model.OnHealthChanged += OnDefenseSpriteHealthChanged;
-        yield return defenseSpriteView.PlaySpawnAnimation(spriteSpawnDuration);
+
+        // Fade-in alpha uniquement
+        yield return defenseSpriteView.PlaySpawnFadeIn(spriteSpawnDuration);
+    }
+
+    private IEnumerator DragScaleAnimation()
+    {
+        if (view == null || view.RectTransform == null) yield break;
+
+        float time = 0f;
+
+        while (model.IsDragging)
+        {
+            time += Time.deltaTime * dragScaleSpeed;
+
+            float normalizedValue = (Mathf.Sin(time) + 1f) * 0.5f; 
+            float scale = Mathf.Lerp(dragScaleMin, dragScaleMax, normalizedValue);
+
+            view.RectTransform.localScale = Vector3.one * scale;
+            yield return null;
+        }
+        view.RectTransform.localScale = Vector3.one;
     }
 
     private void OnPlacedStateChanged(bool isPlaced)
     {
+        //placed state changed 
     }
 
     private void OnDraggingStateChanged(bool isDragging)
     {
+        // gère state changed si besoin
+    }
+
+    private void OnHoveringStateChanged(bool isHovering)
+    {
+        if (animator != null && !model.IsPlaced && !model.IsDragging)
+        {
+            animator.SetBool("IsHovering", isHovering);
+        }
     }
 
     private void OnHealthChanged(float newHealth)
@@ -284,6 +374,7 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         {
             model.OnPlacedStateChanged -= OnPlacedStateChanged;
             model.OnDraggingStateChanged -= OnDraggingStateChanged;
+            model.OnHoveringStateChanged -= OnHoveringStateChanged;
             model.OnHealthChanged -= OnHealthChanged;
             model.OnHealthChanged -= OnDefenseSpriteHealthChanged;
             model.OnDestroyed -= OnDestroyed;

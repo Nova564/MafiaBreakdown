@@ -87,6 +87,11 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         {
             CardInspectController.Instance.SetHoveredCard(controller);
         }
+
+        if (controller != null)
+        {
+            controller.OnPointerEnter();
+        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -94,6 +99,11 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         if (CardInspectController.Instance != null && controller != null)
         {
             CardInspectController.Instance.ClearHoveredCard(controller);
+        }
+
+        if (controller != null)
+        {
+            controller.OnPointerExit();
         }
     }
 
@@ -303,11 +313,9 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
             elapsed += Time.deltaTime;
             float t = elapsed / duration;
 
-            // fade alpha
             float alpha = Mathf.Lerp(1f, 0f, t);
             cardImage.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
 
-            // scale légère effet fonte
             float scale = Mathf.Lerp(1f, 0.8f, t);
             rectTransform.localScale = Vector3.one * scale;
 

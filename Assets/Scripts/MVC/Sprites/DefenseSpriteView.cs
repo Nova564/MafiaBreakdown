@@ -120,6 +120,25 @@ public class DefenseSpriteView : MonoBehaviour
         spriteImage.color = targetColor;
         rectTransform.localScale = Vector3.one;
     }
+    public IEnumerator PlaySpawnFadeIn(float duration = 0.3f)
+    {
+        if (spriteImage == null) yield break;
+
+        Color baseColor = spriteImage.color;
+        spriteImage.color = new Color(baseColor.r, baseColor.g, baseColor.b, 0f);
+
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float alpha = Mathf.Lerp(0f, 1f, t);
+            spriteImage.color = new Color(baseColor.r, baseColor.g, baseColor.b, alpha);
+            yield return null;
+        }
+
+        spriteImage.color = new Color(baseColor.r, baseColor.g, baseColor.b, 1f);
+    }
 
     public void SetHealthPercent(float percent)
     {
