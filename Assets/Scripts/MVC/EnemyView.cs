@@ -11,7 +11,6 @@ public class EnemyView : MonoBehaviour
     private RectTransform rectTransform;
     private Animator animator;
     private GridController gridController;
-    private float sizeMultiplier = 0.9f;
 
     public RectTransform RectTransform => rectTransform;
 
@@ -33,20 +32,6 @@ public class EnemyView : MonoBehaviour
         SetupHealthBar();
     }
 
-    private void Update()
-    {
-        if (gridController != null)
-        {
-            Vector2 cellSize = gridController.View.CellSize;
-            Vector2 targetSize = cellSize * sizeMultiplier;
-
-            if (rectTransform.sizeDelta != targetSize)
-            {
-                rectTransform.sizeDelta = targetSize;
-            }
-        }
-    }
-
     private void SetupHealthBar()
     {
         if (healthBarContainer == null)
@@ -61,18 +46,6 @@ public class EnemyView : MonoBehaviour
             healthBarContainer.anchoredPosition = new Vector2(0, 5);
             healthBarContainer.sizeDelta = new Vector2(0, 5);
             healthBarContainer.localScale = Vector3.one;
-
-            //GameObject bgObj = new GameObject("Background");
-            //bgObj.transform.SetParent(healthBarContainer);
-            
-            //Image bg = bgObj.AddComponent<Image>();
-            //bg.color = Color.red;
-
-            //RectTransform bgRect = bg.rectTransform;
-            //bgRect.anchorMin = Vector2.zero;
-            //bgRect.anchorMax = Vector2.one;
-            //bgRect.sizeDelta = Vector2.zero;
-            //bgRect.localScale = Vector3.one;
 
             GameObject fillObj = new GameObject("Fill");
             fillObj.transform.SetParent(healthBarContainer);
@@ -95,7 +68,6 @@ public class EnemyView : MonoBehaviour
     public void Initialize(EnemyData enemyData, GridController grid = null, float sizeMult = 0.9f)
     {
         gridController = grid;
-        sizeMultiplier = sizeMult;
 
         if (enemyImage != null)
         {
@@ -117,7 +89,10 @@ public class EnemyView : MonoBehaviour
         if (gridController != null)
         {
             Vector2 cellSize = gridController.View.CellSize;
-            rectTransform.sizeDelta = cellSize * sizeMultiplier;
+            rectTransform.sizeDelta = new Vector2(
+                cellSize.x * enemyData.widthMultiplier,
+                cellSize.y * enemyData.heightMultiplier
+            );
         }
     }
 

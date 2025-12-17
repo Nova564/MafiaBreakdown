@@ -10,8 +10,12 @@ public class EnemyData : ScriptableObject
 
     [Header("Stats")]
     public float maxHealth = 100f;
-    public float moveSpeed = 50f;
+    public float moveSpeed = 30f;
     public float attackDamage = 10f;
+
+    [Header("Visual")]
+    [Range(0.1f, 2f)] public float widthMultiplier = 0.5f;
+    [Range(0.1f, 1f)] public float heightMultiplier = 1f;
 
     [Header("Attack Range")]
     [Tooltip("portée d'attaque en pourcentage d'ecran ")]
@@ -20,7 +24,6 @@ public class EnemyData : ScriptableObject
 
     [Tooltip("portée attack pixel fixe (placeholder)")]
     public float attackRange = 100f; // pixels
-
     public float attackSpeed = 1f; // attaque par seconde
 
     [Header("Behavior")]

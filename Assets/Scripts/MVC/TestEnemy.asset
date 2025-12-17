@@ -18,6 +18,8 @@ MonoBehaviour:
   maxHealth: 100
   moveSpeed: 100
   attackDamage: 10
+  widthMultiplier: 0.6
+  heightMultiplier: 1
   attackRangePercent: 1.5
   attackRange: 1
   attackSpeed: 1

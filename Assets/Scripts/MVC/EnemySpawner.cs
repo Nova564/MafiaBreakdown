@@ -13,7 +13,6 @@ public class EnemySpawner : MonoBehaviour
 
     [Header("Spawn Settings")]
     [SerializeField] private float spawnInterval = 3f;
-    [SerializeField][Range(0.5f, 2f)] private float enemySizeMultiplier = 0.9f;
 
     private List<EnemyController> activeEnemies = new List<EnemyController>();
     private bool isSpawning = false;
@@ -116,10 +115,14 @@ public class EnemySpawner : MonoBehaviour
         enemyObj.transform.SetParent(enemyContainer);
 
         RectTransform enemyRect = enemyObj.AddComponent<RectTransform>();
-        enemyRect.localScale = Vector3.one; 
+        enemyRect.localScale = Vector3.one;
 
         Vector2 cellSize = gridController.View.CellSize;
-        Vector2 enemySize = cellSize * enemySizeMultiplier;
+        //Vector2 enemySize = cellSize * enemySizeMultiplier;
+        Vector2 enemySize = new Vector2(
+            cellSize.x * enemyData.widthMultiplier,
+            cellSize.y * enemyData.heightMultiplier
+        );
         enemyRect.sizeDelta = enemySize;
 
         EnemyView enemyView = enemyObj.AddComponent<EnemyView>();
