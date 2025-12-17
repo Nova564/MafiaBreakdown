@@ -117,6 +117,7 @@ MonoBehaviour:
   healthBarContainer: {fileID: 4278898040966397875}
   rectTransform: {fileID: 5694217684969380856}
   animator: {fileID: 690367982876366534}
+  flipVertical: 1
 --- !u!1 &6563303850513549743
 GameObject:
   m_ObjectHideFlags: 0

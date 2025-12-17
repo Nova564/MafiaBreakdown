@@ -9,6 +9,7 @@ public class EnemyView : MonoBehaviour
     [SerializeField] private RectTransform healthBarContainer;
     [SerializeField] private RectTransform rectTransform;
     [SerializeField] private Animator animator;
+    [SerializeField] private bool flipVertical = false;
 
     private GridController gridController;
 
@@ -30,7 +31,18 @@ public class EnemyView : MonoBehaviour
             }
         }
 
+        ApplyFlip();
         SetupHealthBar();
+    }
+
+    private void ApplyFlip()
+    {
+        if (rectTransform == null)
+            return;
+
+        Vector3 scale = rectTransform.localScale;
+        scale.x = Mathf.Abs(scale.x) * (flipVertical ? -1f : 1f);
+        rectTransform.localScale = scale;
     }
 
     private void SetupHealthBar()

@@ -17,9 +17,14 @@ public class EnemyController : MonoBehaviour
 
     private void Awake()
     {
-        view = GetComponent<EnemyView>();
+        view = GetComponentInChildren<EnemyView>(true);
+
         if (view == null)
-            view = gameObject.AddComponent<EnemyView>();
+        {
+            Debug.LogError("[EnemyController] EnemyView introuvable dans le prefab (root/enfant)");
+            enabled = false;
+            return;
+        }
 
         canvas = GetComponentInParent<Canvas>();
         if (canvas == null)
