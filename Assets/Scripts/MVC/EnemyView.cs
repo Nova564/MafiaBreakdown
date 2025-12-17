@@ -35,6 +35,32 @@ public class EnemyView : MonoBehaviour
 
     private void SetupHealthBar()
     {
+        if (healthBarContainer != null && healthBarFill == null)
+        {
+            Transform existingFill = healthBarContainer.Find("Fill");
+            if (existingFill != null)
+                healthBarFill = existingFill.GetComponent<Image>();
+
+            if (healthBarFill == null)
+            {
+                GameObject fillObj = new GameObject("Fill");
+                fillObj.transform.SetParent(healthBarContainer, false);
+
+                healthBarFill = fillObj.AddComponent<Image>();
+                healthBarFill.color = Color.green;
+                healthBarFill.type = Image.Type.Filled;
+                healthBarFill.fillMethod = Image.FillMethod.Horizontal;
+                healthBarFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+
+                RectTransform fillRect = healthBarFill.rectTransform;
+                fillRect.anchorMin = Vector2.zero;
+                fillRect.anchorMax = Vector2.one;
+                fillRect.sizeDelta = Vector2.zero;
+                fillRect.anchoredPosition = Vector2.zero;
+                fillRect.localScale = Vector3.one;
+            }
+        }
+
         if (healthBarContainer == null)
         {
             GameObject healthBarObj = new GameObject("HealthBar");

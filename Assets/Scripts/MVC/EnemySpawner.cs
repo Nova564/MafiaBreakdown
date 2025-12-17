@@ -127,7 +127,7 @@ public class EnemySpawner : MonoBehaviour
         enemyRect.sizeDelta = enemySize;
 
         Vector2 spawnPosition = GetSpawnPosition(row);
-        enemyController.Initialize(enemyData, row, spawnPosition, gridController)
+        enemyController.Initialize(enemyData, row, spawnPosition, gridController);
 
         activeEnemies.Add(enemyController);
     }
