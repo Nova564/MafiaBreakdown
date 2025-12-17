@@ -15,6 +15,8 @@ MonoBehaviour:
   cardSprite: {fileID: 21300000, guid: 572d2bf1ca1ced442a1755df33a8ca46, type: 3}
   cardColor: {r: 1, g: 1, b: 1, a: 1}
   defenseColor: {r: 0.9528302, g: 0.9528302, b: 0.9528302, a: 1}
+  defenseSprite: {fileID: -3781910019033479378, guid: e76b3ad6a0eac5643a88b40c02c6300c, type: 3}
+  summonEffectPrefab: {fileID: 5976521611709822044, guid: a971ebad87bd5f040b62fb016415f6e1, type: 3}
   cardPrefab: {fileID: 1390030583645161829, guid: 5b3d57ecbed76c04ca461c03b240e22d, type: 3}
   cardName: troisieme
   description: 

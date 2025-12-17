@@ -318,6 +318,27 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         rectTransform.localScale = Vector3.one * 0.8f;
     }
 
+    public void HideCard()
+    {
+        // Hide using CanvasGroup to keep coroutines functional
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = 0f;
+            canvasGroup.blocksRaycasts = false;
+            canvasGroup.interactable = false;
+        }
+
+        if (cardImage != null)
+        {
+            cardImage.raycastTarget = false;
+        }
+
+        if (healthBarContainer != null)
+        {
+            healthBarContainer.gameObject.SetActive(false);
+        }
+    }
+
     public void FadeOut(float duration)
     {
         if (cardImage != null)
@@ -328,17 +349,34 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     private IEnumerator FadeOutCoroutine(float duration)
     {
+        // Make sure the card is visible through CanvasGroup for the fade animation
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = 1f;
+        }
+
         Color startColor = cardImage.color;
+        // Reset alpha to make sure we can see the fade
+        startColor.a = 1f;
+        cardImage.color = startColor;
+
         float elapsed = 0f;
 
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float alpha = Mathf.Lerp(1f, 0f, elapsed / duration);
+            float t = elapsed / duration;
+
+            float alpha = Mathf.Lerp(1f, 0f, t);
             cardImage.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
+
+            float scale = Mathf.Lerp(1f, 0.85f, t);
+            rectTransform.localScale = Vector3.one * scale;
+
             yield return null;
         }
 
         cardImage.color = new Color(startColor.r, startColor.g, startColor.b, 0f);
+        rectTransform.localScale = Vector3.one * 0.85f;
     }
 }

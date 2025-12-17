@@ -22,6 +22,9 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
     [SerializeField] private float spriteSpawnDuration = 0.4f;
     [SerializeField] private float vfxLifetime = 1.5f;
 
+    [Header("Death Settings")]
+    [SerializeField] private float deathFadeOutDuration = 0.5f;
+
     public DefenseCardModel Model => model;
     public DefenseCardView View => view;
     public DefenseSpriteView DefenseSpriteView => defenseSpriteView;
@@ -198,7 +201,6 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         model.SetPlaced(true, row, column);
         view.PlaceOnCell(cellTransform, cellSize);
 
-        // notifier deckcontroller que la carte est placed
         if (deckController != null)
         {
             deckController.OnCardPlaced(model.SlotIndex);
@@ -208,77 +210,42 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
 
     private IEnumerator SummonSequence(RectTransform cellTransform, Vector2 cellSize)
     {
+        // Card fade out animation
         if (view != null)
         {
             yield return view.PlaySummonFadeOut(cardFadeOutDuration);
         }
 
-        // spawn effet prefab si dispo
+        // Spawn VFX
         if (model.CardData.summonEffectPrefab != null && view != null)
         {
             VFXSpawner.SpawnUIEffect(
-                model.CardData.summonEffectPrefab,  // effetprefab
-                view.RectTransform,                  // rectsource
-                cellTransform,                       // parent
-                vfxLifetime                          // duration
+                model.CardData.summonEffectPrefab,
+                view.RectTransform,
+                cellTransform,
+                vfxLifetime
             );
         }
         yield return new WaitForSeconds(vfxWaitDuration);
 
-        // sprite défense création
-        GameObject defenseObj = new GameObject($"Defense_{model.CardData.cardName}");
-        defenseObj.transform.SetParent(cellTransform, false);
-
-        RectTransform defenseRect = defenseObj.AddComponent<RectTransform>();
-        defenseRect.anchorMin = new Vector2(0.5f, 0.5f);
-        defenseRect.anchorMax = new Vector2(0.5f, 0.5f);
-        defenseRect.pivot = new Vector2(0.5f, 0.5f);
-        defenseRect.anchoredPosition = Vector2.zero;
-        defenseRect.localScale = Vector3.one;
-        defenseRect.sizeDelta = cellSize;
-
-        defenseSpriteView = defenseObj.AddComponent<DefenseSpriteView>();
+        // Transform the card into a defense sprite (no new GameObject!)
+        defenseSpriteView = gameObject.AddComponent<DefenseSpriteView>();
         defenseSpriteView.Initialize(model.CardData, cellSize);
 
-        // abonnement santé au nouveau sprite
+        // Switch health update callback from card view to sprite view
         model.OnHealthChanged -= OnHealthChanged;
         model.OnHealthChanged += OnDefenseSpriteHealthChanged;
+
+        // Play spawn animation
         yield return defenseSpriteView.PlaySpawnAnimation(spriteSpawnDuration);
-
-        // detruire seulement view pas controller
-        if (view != null && view.gameObject != null && view.gameObject != gameObject)
-        {
-            Destroy(view.gameObject);
-            view = null;
-        }
-        else if (view != null)
-        {
-            // si view sur le meme go desactiver
-            view.gameObject.SetActive(false);
-        }
-
-        if (gameObject != null)
-        {
-            // controller vivant meme si la carte ne l'est plus pour persister le retour des cartes dans le deck
-            Transform controllerContainer = GameObject.Find("DefenseControllers")?.transform;
-            if (controllerContainer == null)
-            {
-                GameObject containerObj = new GameObject("DefenseControllers");
-                controllerContainer = containerObj.transform;
-                controllerContainer.SetParent(canvas.transform, false);
-            }
-            transform.SetParent(controllerContainer, true);
-        }
     }
 
     private void OnPlacedStateChanged(bool isPlaced)
     {
-        // changement de state 
     }
 
     private void OnDraggingStateChanged(bool isDragging)
     {
-        // peut etre utilisé pour changement lors du state changed du drag
     }
 
     private void OnHealthChanged(float newHealth)
@@ -310,19 +277,9 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
     {
         if (defenseSpriteView != null)
         {
-            defenseSpriteView.FadeOut(0.5f);
-        }
-        else if (view != null)
-        {
-            view.FadeOut(0.5f);
+            yield return defenseSpriteView.PlayDeathSequence(deathFadeOutDuration);
         }
 
-        yield return new WaitForSeconds(0.5f);
-
-        if (defenseSpriteView != null && defenseSpriteView.gameObject != null)
-        {
-            Destroy(defenseSpriteView.gameObject);
-        }
         Destroy(gameObject);
     }
 
