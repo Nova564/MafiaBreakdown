@@ -56,6 +56,7 @@ public class EnemyController : MonoBehaviour
         if (model.IsMoving)
         {
             Move();
+            OnMovementChanged(true);
             CheckReachedBase();
         }
 
@@ -234,9 +235,9 @@ public class EnemyController : MonoBehaviour
     private void OnMovementChanged(bool isMoving)
     {
         if (isMoving)
-            view.PlayWalkAnimation();
+            view.SetWalking(true);
         else
-            view.PlayIdleAnimation();
+            view.SetWalking(false);
     }
 
     private void OnAttackStateChanged(bool isAttacking)

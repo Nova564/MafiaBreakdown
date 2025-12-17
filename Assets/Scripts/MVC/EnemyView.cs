@@ -7,9 +7,9 @@ public class EnemyView : MonoBehaviour
     [SerializeField] private Image enemyImage;
     [SerializeField] private Image healthBarFill;
     [SerializeField] private RectTransform healthBarContainer;
+    [SerializeField] private RectTransform rectTransform;
+    [SerializeField] private Animator animator;
 
-    private RectTransform rectTransform;
-    private Animator animator;
     private GridController gridController;
 
     public RectTransform RectTransform => rectTransform;
@@ -17,7 +17,8 @@ public class EnemyView : MonoBehaviour
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
-        rectTransform.localScale = Vector3.one; 
+        if (rectTransform != null )
+            rectTransform.localScale = Vector3.one; 
 
         animator = GetComponent<Animator>();
         if (enemyImage == null)
@@ -126,10 +127,10 @@ public class EnemyView : MonoBehaviour
             animator.SetTrigger("Idle");
     }
 
-    public void PlayWalkAnimation()
+    public void SetWalking(bool isWalking)
     {
         if (animator != null)
-            animator.SetTrigger("Walk");
+            animator.SetBool("walk", isWalking);
     }
 
     public void PlayAttackAnimation()

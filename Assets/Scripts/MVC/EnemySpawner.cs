@@ -14,6 +14,8 @@ public class EnemySpawner : MonoBehaviour
     [Header("Spawn Settings")]
     [SerializeField] private float spawnInterval = 3f;
 
+    [SerializeField] private EnemyController enemyPrefab;
+
     private List<EnemyController> activeEnemies = new List<EnemyController>();
     private bool isSpawning = false;
 
@@ -111,25 +113,21 @@ public class EnemySpawner : MonoBehaviour
             return;
         }
 
-        GameObject enemyObj = new GameObject($"Enemy_{enemyData.enemyName}");
-        enemyObj.transform.SetParent(enemyContainer);
+        EnemyController enemyController = Instantiate(enemyPrefab, enemyContainer);
+        EnemyView enemyView = enemyContainer.GetComponent<EnemyView>();
+        RectTransform enemyRect = enemyController.GetComponent<RectTransform>();
 
-        RectTransform enemyRect = enemyObj.AddComponent<RectTransform>();
         enemyRect.localScale = Vector3.one;
 
         Vector2 cellSize = gridController.View.CellSize;
-        //Vector2 enemySize = cellSize * enemySizeMultiplier;
         Vector2 enemySize = new Vector2(
             cellSize.x * enemyData.widthMultiplier,
             cellSize.y * enemyData.heightMultiplier
         );
         enemyRect.sizeDelta = enemySize;
 
-        EnemyView enemyView = enemyObj.AddComponent<EnemyView>();
-        EnemyController enemyController = enemyObj.AddComponent<EnemyController>();
-
         Vector2 spawnPosition = GetSpawnPosition(row);
-        enemyController.Initialize(enemyData, row, spawnPosition, gridController);
+        enemyController.Initialize(enemyData, row, spawnPosition, gridController)
 
         activeEnemies.Add(enemyController);
     }
