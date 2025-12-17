@@ -174,7 +174,7 @@ public class EnemyView : MonoBehaviour
     public void PlayAttackAnimation()
     {
         if (animator != null)
-            animator.SetTrigger("Attack");
+            animator.SetTrigger("attack");
     }
 
     public void PlayDeathAnimation()

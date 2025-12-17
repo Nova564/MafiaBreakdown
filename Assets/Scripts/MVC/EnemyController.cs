@@ -182,8 +182,8 @@ public class EnemyController : MonoBehaviour
         {
             attackTimer = 0f;
             model.TargetDefense.TakeDamage(model.EnemyData.attackDamage);
+            OnAttackStateChanged(true);
 
-            view.PlayAttackAnimation();
             if (model.TargetDefense.Model.IsDestroyed)
             {
                 model.SetTarget(null);
