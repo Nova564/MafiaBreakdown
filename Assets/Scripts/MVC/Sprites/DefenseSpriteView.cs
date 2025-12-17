@@ -16,14 +16,12 @@ public class DefenseSpriteView : MonoBehaviour
     {
         rectTransform = GetComponent<RectTransform>();
 
-        // Get or create the sprite image
         spriteImage = GetComponent<Image>();
         if (spriteImage == null)
         {
             spriteImage = gameObject.AddComponent<Image>();
         }
 
-        // Set the defense sprite
         if (cardData.defenseSprite != null)
         {
             spriteImage.sprite = cardData.defenseSprite;
@@ -45,7 +43,6 @@ public class DefenseSpriteView : MonoBehaviour
 
     private void SetupHealthBar()
     {
-        // Check if health bar already exists (from DefenseCardView)
         Transform existingHealthBar = transform.Find("HealthBar");
         if (existingHealthBar != null)
         {
@@ -59,7 +56,6 @@ public class DefenseSpriteView : MonoBehaviour
             return;
         }
 
-        // Create new health bar if it doesn't exist
         GameObject healthBarObj = new GameObject("HealthBar");
         healthBarObj.transform.SetParent(transform, false);
 

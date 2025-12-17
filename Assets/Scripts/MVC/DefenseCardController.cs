@@ -200,6 +200,7 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         gridController = grid;
         model.SetPlaced(true, row, column);
         view.PlaceOnCell(cellTransform, cellSize);
+        view.SetAlpha(1f);
 
         if (deckController != null)
         {
@@ -210,13 +211,11 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
 
     private IEnumerator SummonSequence(RectTransform cellTransform, Vector2 cellSize)
     {
-        // Card fade out animation
         if (view != null)
         {
             yield return view.PlaySummonFadeOut(cardFadeOutDuration);
         }
 
-        // Spawn VFX
         if (model.CardData.summonEffectPrefab != null && view != null)
         {
             VFXSpawner.SpawnUIEffect(
@@ -228,15 +227,11 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         }
         yield return new WaitForSeconds(vfxWaitDuration);
 
-        // Transform the card into a defense sprite (no new GameObject!)
         defenseSpriteView = gameObject.AddComponent<DefenseSpriteView>();
         defenseSpriteView.Initialize(model.CardData, cellSize);
 
-        // Switch health update callback from card view to sprite view
         model.OnHealthChanged -= OnHealthChanged;
         model.OnHealthChanged += OnDefenseSpriteHealthChanged;
-
-        // Play spawn animation
         yield return defenseSpriteView.PlaySpawnAnimation(spriteSpawnDuration);
     }
 

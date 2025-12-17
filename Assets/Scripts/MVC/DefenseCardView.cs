@@ -320,7 +320,6 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     public void HideCard()
     {
-        // Hide using CanvasGroup to keep coroutines functional
         if (canvasGroup != null)
         {
             canvasGroup.alpha = 0f;
@@ -349,14 +348,12 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     private IEnumerator FadeOutCoroutine(float duration)
     {
-        // Make sure the card is visible through CanvasGroup for the fade animation
         if (canvasGroup != null)
         {
             canvasGroup.alpha = 1f;
         }
 
         Color startColor = cardImage.color;
-        // Reset alpha to make sure we can see the fade
         startColor.a = 1f;
         cardImage.color = startColor;
 
