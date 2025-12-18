@@ -6,17 +6,30 @@ public class ProjectileController : MonoBehaviour
 {
     private RectTransform rectTransform;
     private Image projectileImage;
-    private Vector3 targetPosition;
+    private EnemyController targetEnemy;
     private float speed;
     private float damage;
-    private EnemyController targetEnemy;
     private System.Action<EnemyController, float> onHit;
 
-    public void Initialize(Sprite projectileSprite, Vector3 startPos, Vector3 targetPos, EnemyController target, float projectileSpeed, float projectileDamage, System.Action<EnemyController, float> hitCallback)
+    public void Initialize(
+        Sprite projectileSprite,
+        Vector2 projectileSize,
+        Vector2 startPos,
+        EnemyController target,
+        float projectileSpeed,
+        float projectileDamage,
+        System.Action<EnemyController, float> hitCallback)
     {
         rectTransform = GetComponent<RectTransform>();
         if (rectTransform == null)
             rectTransform = gameObject.AddComponent<RectTransform>();
+
+        rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+        rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        rectTransform.sizeDelta = projectileSize * 2f;
+        rectTransform.anchoredPosition = startPos;
+        rectTransform.localScale = Vector3.one;
 
         projectileImage = GetComponent<Image>();
         if (projectileImage == null)
@@ -24,47 +37,55 @@ public class ProjectileController : MonoBehaviour
 
         projectileImage.sprite = projectileSprite;
         projectileImage.raycastTarget = false;
+        projectileImage.preserveAspect = true;
+        projectileImage.color = Color.white;
 
-        rectTransform.anchoredPosition = startPos;
-        targetPosition = targetPos;
         targetEnemy = target;
         speed = projectileSpeed;
         damage = projectileDamage;
         onHit = hitCallback;
-
-        Vector3 direction = targetPosition - startPos;
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        rectTransform.rotation = Quaternion.Euler(0, 0, angle);
 
         StartCoroutine(MoveToTarget());
     }
 
     private IEnumerator MoveToTarget()
     {
-        Vector3 startPos = rectTransform.anchoredPosition;
-        float distance = Vector3.Distance(startPos, targetPosition);
-        float duration = distance / speed;
+        float maxTime = 10f;
         float elapsed = 0f;
 
-        while (elapsed < duration)
+        while (elapsed < maxTime)
         {
             elapsed += Time.deltaTime;
-            float t = elapsed / duration;
 
-            if (targetEnemy != null && targetEnemy.View != null)
+            rectTransform.anchoredPosition += Vector2.right * speed * Time.deltaTime;
+
+            if (targetEnemy != null && targetEnemy.View != null && targetEnemy.View.RectTransform != null)
             {
-                targetPosition = targetEnemy.View.RectTransform.anchoredPosition;
+                Vector2 targetPos = targetEnemy.View.RectTransform.anchoredPosition;
+                Vector2 currentPos = rectTransform.anchoredPosition;
+
+                float distance = Mathf.Abs(targetPos.x - currentPos.x);
+
+                if (distance < 30f)
+                {
+                    if (targetEnemy.Model != null && targetEnemy.Model.IsAlive)
+                    {
+                        onHit?.Invoke(targetEnemy, damage);
+                    }
+                    Destroy(gameObject);
+                    yield break;
+                }
             }
 
-            rectTransform.anchoredPosition = Vector3.Lerp(startPos, targetPosition, t);
             yield return null;
         }
 
-        if (targetEnemy != null && targetEnemy.Model.IsAlive)
-        {
-            onHit?.Invoke(targetEnemy, damage);
-        }
-
         Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        targetEnemy = null;
+        onHit = null;
     }
 }

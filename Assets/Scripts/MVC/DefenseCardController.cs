@@ -92,20 +92,50 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         attackTimer += Time.deltaTime;
         float attackInterval = 1f / model.CardData.attackSpeed;
 
-        if (attackTimer >= attackInterval)
+        EnemyController nearestEnemy = FindNearestEnemyInRange();
+
+        // Gérer l'état d'attaque
+        if (nearestEnemy != null)
         {
-            attackTimer = 0f;
-
-            EnemyController nearestEnemy = FindNearestEnemyInRange();
-
-            if (nearestEnemy != null)
+            // Activer l'animation d'attaque
+            if (defenseSpriteView != null)
             {
-                nearestEnemy.TakeDamage(model.CardData.attackDamage);
+                defenseSpriteView.PlayAttackAnimation();
+            }
 
-                if (defenseSpriteView != null)
+            // Tirer selon l'intervalle
+            if (attackTimer >= attackInterval)
+            {
+                attackTimer = 0f;
+
+                // Vérifier si c'est une attaque à projectile
+                if (model.CardData.projectileSprite != null && defenseSpriteView != null)
                 {
-                    defenseSpriteView.PlayAttackAnimation();
+                    // Attaque avec projectile
+                    defenseSpriteView.FireProjectile(
+                        nearestEnemy,
+                        model.CardData.attackDamage,
+                        (enemy, dmg) =>
+                        {
+                            if (enemy != null && enemy.Model != null && enemy.Model.IsAlive)
+                            {
+                                enemy.TakeDamage(dmg);
+                            }
+                        });
                 }
+                else
+                {
+                    // Dégâts instantanés (corps à corps)
+                    nearestEnemy.TakeDamage(model.CardData.attackDamage);
+                }
+            }
+        }
+        else
+        {
+            // Plus d'ennemi, retour à l'idle
+            if (defenseSpriteView != null)
+            {
+                defenseSpriteView.PlayIdleAnimation();
             }
         }
     }
