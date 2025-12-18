@@ -9,36 +9,81 @@ public class DefenseSpriteView : MonoBehaviour
     private RectTransform healthBarContainer;
     private RectTransform rectTransform;
     private Animator animator;
+    private CardData cardData;
+    private GameObject instantiatedDefensePrefab;
+
+    [Header("Projectile Settings")]
+    [SerializeField] private Sprite projectileSprite;
+    [SerializeField] private float projectileSpeed = 3000f;
+    [SerializeField] private Vector2 projectileSize = new Vector2(40f, 40f);
 
     public RectTransform RectTransform => rectTransform;
 
     public void Initialize(CardData cardData, Vector2 size)
     {
+        this.cardData = cardData;
         rectTransform = GetComponent<RectTransform>();
 
-        spriteImage = GetComponent<Image>();
-        if (spriteImage == null)
+        if (cardData.defensePrefab != null)
         {
-            spriteImage = gameObject.AddComponent<Image>();
-        }
+            instantiatedDefensePrefab = Instantiate(cardData.defensePrefab, transform);
+            RectTransform prefabRect = instantiatedDefensePrefab.GetComponent<RectTransform>();
 
-        if (cardData.defenseSprite != null)
+            if (prefabRect != null)
+            {
+                prefabRect.anchorMin = Vector2.zero;
+                prefabRect.anchorMax = Vector2.one;
+                prefabRect.sizeDelta = Vector2.zero;
+                prefabRect.anchoredPosition = Vector2.zero;
+                prefabRect.localScale = Vector3.one;
+            }
+
+            spriteImage = instantiatedDefensePrefab.GetComponent<Image>();
+            animator = instantiatedDefensePrefab.GetComponent<Animator>();
+
+            if (spriteImage != null)
+            {
+                spriteImage.color = cardData.defenseColor;
+                spriteImage.raycastTarget = false;
+            }
+        }
+        else
         {
-            spriteImage.sprite = cardData.defenseSprite;
-        }
-        else if (cardData.cardSprite != null)
-        {
-            spriteImage.sprite = cardData.cardSprite;
-        }
+            spriteImage = GetComponent<Image>();
+            if (spriteImage == null)
+            {
+                spriteImage = gameObject.AddComponent<Image>();
+            }
 
-        spriteImage.color = cardData.defenseColor;
-        spriteImage.raycastTarget = false;
+            if (cardData.defenseSprite != null)
+            {
+                spriteImage.sprite = cardData.defenseSprite;
+            }
+            else if (cardData.cardSprite != null)
+            {
+                spriteImage.sprite = cardData.cardSprite;
+            }
 
-        animator = GetComponent<Animator>();
+            spriteImage.color = cardData.defenseColor;
+            spriteImage.raycastTarget = false;
+
+            animator = GetComponent<Animator>();
+            if (animator == null)
+            {
+                animator = gameObject.AddComponent<Animator>();
+            }
+
+            if (cardData.animatorController != null)
+            {
+                animator.runtimeAnimatorController = cardData.animatorController;
+            }
+        }
 
         SetupHealthBar();
         rectTransform.sizeDelta = size;
         SetHealthPercent(1f);
+
+        PlayIdleAnimation();
     }
 
     private void SetupHealthBar()
@@ -95,8 +140,12 @@ public class DefenseSpriteView : MonoBehaviour
 
     public IEnumerator PlaySpawnAnimation(float duration = 0.3f)
     {
+        if (spriteImage == null) yield break;
+
         spriteImage.color = new Color(spriteImage.color.r, spriteImage.color.g, spriteImage.color.b, 0f);
-        rectTransform.localScale = Vector3.zero;
+
+        Transform targetTransform = instantiatedDefensePrefab != null ? instantiatedDefensePrefab.transform : transform;
+        targetTransform.localScale = Vector3.zero;
 
         float elapsed = 0f;
         Color targetColor = spriteImage.color;
@@ -112,14 +161,15 @@ public class DefenseSpriteView : MonoBehaviour
                 targetColor,
                 t
             );
-            rectTransform.localScale = Vector3.Lerp(Vector3.zero, Vector3.one, t);
+            targetTransform.localScale = Vector3.Lerp(Vector3.zero, Vector3.one, t);
 
             yield return null;
         }
 
         spriteImage.color = targetColor;
-        rectTransform.localScale = Vector3.one;
+        targetTransform.localScale = Vector3.one;
     }
+
     public IEnumerator PlaySpawnFadeIn(float duration = 0.3f)
     {
         if (spriteImage == null) yield break;
@@ -159,20 +209,64 @@ public class DefenseSpriteView : MonoBehaviour
 
     public void PlayIdleAnimation()
     {
-        if (animator != null)
-            animator.SetTrigger("Idle");
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            animator.SetBool("IsAttacking", false);
+        }
     }
 
     public void PlayAttackAnimation()
     {
-        if (animator != null)
-            animator.SetTrigger("Attack");
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            animator.SetBool("IsAttacking", true);
+        }
     }
 
     public void PlayDeathAnimation()
     {
-        if (animator != null)
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
             animator.SetTrigger("Death");
+        }
+    }
+
+    public void FireProjectile(EnemyController target, float damage, System.Action<EnemyController, float> onHitCallback)
+    {
+        if (target == null || target.View == null || target.View.RectTransform == null)
+        {
+            return;
+        }
+
+        Sprite projSprite = cardData.projectileSprite != null ? cardData.projectileSprite : projectileSprite;
+
+        if (projSprite == null)
+        {
+            onHitCallback?.Invoke(target, damage);
+            return;
+        }
+
+        GameObject projectileObj = new GameObject("Projectile");
+        projectileObj.transform.SetParent(transform.parent, false);
+
+        Canvas projectileCanvas = projectileObj.AddComponent<Canvas>();
+        projectileCanvas.overrideSorting = true;
+        projectileCanvas.sortingOrder = 1000;
+
+        GraphicRaycaster raycaster = projectileObj.AddComponent<GraphicRaycaster>();
+
+        RectTransform projRect = projectileObj.AddComponent<RectTransform>();
+        ProjectileController projectile = projectileObj.AddComponent<ProjectileController>();
+
+        projectile.Initialize(
+            projSprite,
+            projectileSize,
+            rectTransform.anchoredPosition,
+            target,
+            projectileSpeed,
+            damage,
+            onHitCallback
+        );
     }
 
     public IEnumerator PlayDeathSequence(float fadeOutDuration)
@@ -208,12 +302,16 @@ public class DefenseSpriteView : MonoBehaviour
             spriteImage.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
 
             float scale = Mathf.Lerp(1f, 0.85f, t);
-            rectTransform.localScale = Vector3.one * scale;
+
+            Transform targetTransform = instantiatedDefensePrefab != null ? instantiatedDefensePrefab.transform : rectTransform;
+            targetTransform.localScale = Vector3.one * scale;
 
             yield return null;
         }
 
         spriteImage.color = new Color(startColor.r, startColor.g, startColor.b, 0f);
-        rectTransform.localScale = Vector3.one * 0.85f;
+
+        Transform finalTransform = instantiatedDefensePrefab != null ? instantiatedDefensePrefab.transform : rectTransform;
+        finalTransform.localScale = Vector3.one * 0.85f;
     }
 }
