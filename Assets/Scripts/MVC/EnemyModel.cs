@@ -10,6 +10,7 @@ public class EnemyModel
     private bool isMoving;
     private bool isAttacking;
     private DefenseCardController targetDefense;
+    private float currentSpeed; 
 
     public EnemyData EnemyData => enemyData;
     public int RowIndex => rowIndex;
@@ -20,12 +21,14 @@ public class EnemyModel
     public bool IsMoving => isMoving;
     public bool IsAttacking => isAttacking;
     public DefenseCardController TargetDefense => targetDefense;
+    public float CurrentSpeed => currentSpeed; 
 
     public event Action<float> OnHealthChanged;
     public event Action OnDeath;
     public event Action<bool> OnMovementChanged;
     public event Action<bool> OnAttackStateChanged;
     public event Action<DefenseCardController> OnTargetChanged;
+    public event Action<float> OnSpeedChanged; 
 
     public EnemyModel(EnemyData data, int row)
     {
@@ -36,6 +39,7 @@ public class EnemyModel
         isMoving = true;
         isAttacking = false;
         targetDefense = null;
+        currentSpeed = data.moveSpeed; 
     }
 
     public void TakeDamage(float damage)
@@ -89,12 +93,31 @@ public class EnemyModel
             OnTargetChanged?.Invoke(targetDefense);
         }
     }
+    public void SetSpeed(float speed)
+    {
+        float previousSpeed = currentSpeed;
+        currentSpeed = Mathf.Max(0f, speed); 
+
+        if (!Mathf.Approximately(previousSpeed, currentSpeed))
+        {
+            OnSpeedChanged?.Invoke(currentSpeed);
+        }
+    }
+    public void ResetSpeed()
+    {
+        SetSpeed(enemyData.moveSpeed);
+    }
+    public void MultiplySpeed(float multiplier)
+    {
+        SetSpeed(currentSpeed * multiplier);
+    }
 
     private void Die()
     {
         isAlive = false;
         isMoving = false;
         isAttacking = false;
+        currentSpeed = 0f;
         OnDeath?.Invoke();
     }
 }
