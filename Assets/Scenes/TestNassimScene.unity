@@ -889,6 +889,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 671280221}
     m_Modifications:
     - target: {fileID: 5107944834789423043, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
+      propertyPath: enemyPrefab
+      value: 
+      objectReference: {fileID: 8217457081090391943, guid: 90217b6083b4b2442bd2c2082c112059, type: 3}
+    - target: {fileID: 5107944834789423043, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
       propertyPath: spawnInterval
       value: 1
       objectReference: {fileID: 0}
@@ -996,7 +1000,9 @@ PrefabInstance:
       propertyPath: m_Name
       value: EnemySpawner
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 2805906250309120006, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
+    - {fileID: 1477836651960348134, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -1110,6 +1116,18 @@ PrefabInstance:
       propertyPath: gridController
       value: 
       objectReference: {fileID: 908943243}
+    - target: {fileID: 4220731890430043084, guid: 682d4c4c5a859b941b5e3c5edd64a9df, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4220731890430043084, guid: 682d4c4c5a859b941b5e3c5edd64a9df, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4220731890430043084, guid: 682d4c4c5a859b941b5e3c5edd64a9df, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4705814891405146903, guid: 682d4c4c5a859b941b5e3c5edd64a9df, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
