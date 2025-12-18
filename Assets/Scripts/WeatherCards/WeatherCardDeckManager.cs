@@ -13,25 +13,28 @@ public class WeatherCardDeckManager : MonoBehaviour
     [SerializeField] private EnemySpawner enemySpawner;
 
     private WeatherDeckModel weatherDeckModel;
-
     private Dictionary<EnemyController, List<Coroutine>> activeEffects = new Dictionary<EnemyController, List<Coroutine>>();
 
     private void Start()
     {
         Initialize();
+
+        if (WeatherEffectVisualizer.Instance == null)
+        {
+            GameObject visualizerObj = new GameObject("WeatherEffectVisualizer"); //init pour weathereffectvisualizer
+            visualizerObj.AddComponent<WeatherEffectVisualizer>();
+        }
     }
 
     private void Initialize()
     {
         if (availableWeatherCards == null || availableWeatherCards.Count == 0)
         {
-            Debug.LogWarning("[WeatherCardDeckManager] pas de weather cards assigné");
             return;
         }
 
         if (weatherDeckView == null)
         {
-            Debug.LogError("[WeatherCardDeckManager] weatherdeckviewmanquant");
             return;
         }
 
@@ -45,6 +48,8 @@ public class WeatherCardDeckManager : MonoBehaviour
 
         weatherDeckModel.OnWeatherCardAdded += OnWeatherCardAdded;
         weatherDeckModel.OnWeatherCardUsed += OnWeatherCardUsed;
+
+        Debug.Log("[WeatherCardDeckManager] Initialisé avec succès");
     }
 
     public void OnEnemyKilled()
@@ -53,7 +58,7 @@ public class WeatherCardDeckManager : MonoBehaviour
 
         if (weatherDeckModel.IsFull)
         {
-            Debug.Log("[WeatherCardDeckManager] slots plein pas de place pour nouvelle carte");
+            Debug.Log("[WeatherCardDeckManager] Slots pleins, pas de drop possible");
             return;
         }
 
@@ -64,7 +69,7 @@ public class WeatherCardDeckManager : MonoBehaviour
             bool added = weatherDeckModel.TryAddWeatherCard(droppedCard);
             if (added)
             {
-                Debug.Log($"[WeatherCardDeckManager] Weather Card dropepd: {droppedCard.cardName}");
+                Debug.Log($"[WeatherCardDeckManager] Weather Card droppée: {droppedCard.cardName}");
             }
         }
     }
@@ -75,7 +80,7 @@ public class WeatherCardDeckManager : MonoBehaviour
 
         if (enemySpawner == null)
         {
-            Debug.LogWarning("[WeatherCardDeckManager] enemy spawner not found");
+            Debug.LogWarning("[WeatherCardDeckManager] no enemy spawner");
             return;
         }
 
@@ -83,7 +88,7 @@ public class WeatherCardDeckManager : MonoBehaviour
 
         if (enemies == null || enemies.Count == 0)
         {
-            Debug.Log("[WeatherCardDeckManager] aucun ennemi a cibler");
+            Debug.Log("[WeatherCardDeckManager] no enemy can be aimed");
             return;
         }
 
@@ -107,6 +112,7 @@ public class WeatherCardDeckManager : MonoBehaviour
 
     private void ApplyWeatherEffect(WeatherCardsData cardData, List<EnemyController> enemies)
     {
+
         switch (cardData.effectType)
         {
             case WeatherEffectType.Fire:
@@ -127,6 +133,11 @@ public class WeatherCardDeckManager : MonoBehaviour
         {
             if (enemy != null && enemy.Model.IsAlive)
             {
+                if (WeatherEffectVisualizer.Instance != null)
+                {
+                    WeatherEffectVisualizer.Instance.AttachEffectToEnemy(enemy, cardData, cardData.effectDuration);
+                }
+
                 Coroutine effect = StartCoroutine(FireDamageOverTime(enemy, cardData));
                 TrackEffect(enemy, effect);
             }
@@ -160,6 +171,11 @@ public class WeatherCardDeckManager : MonoBehaviour
         {
             if (enemy != null && enemy.Model.IsAlive)
             {
+                if (WeatherEffectVisualizer.Instance != null)
+                {
+                    WeatherEffectVisualizer.Instance.AttachEffectToEnemy(enemy, cardData, cardData.effectDuration);
+                }
+
                 Coroutine effect = StartCoroutine(IceSlowOverTime(enemy, cardData));
                 TrackEffect(enemy, effect);
             }
@@ -179,7 +195,7 @@ public class WeatherCardDeckManager : MonoBehaviour
 
         enemy.Model.SetSpeed(slowedSpeed);
 
-        
+
         float elapsed = 0f;
         while (elapsed < cardData.effectDuration)
         {
@@ -192,6 +208,7 @@ public class WeatherCardDeckManager : MonoBehaviour
             elapsed += Time.deltaTime;
             yield return null;
         }
+
         if (enemy != null && enemy.Model != null)
         {
             enemy.Model.SetSpeed(originalSpeed);
@@ -206,6 +223,11 @@ public class WeatherCardDeckManager : MonoBehaviour
         {
             if (enemy != null && enemy.Model.IsAlive)
             {
+                if (WeatherEffectVisualizer.Instance != null)
+                {
+                    WeatherEffectVisualizer.Instance.AttachEffectToEnemy(enemy, cardData, cardData.stunDuration);
+                }
+
                 Coroutine effect = StartCoroutine(ThornStunOverTime(enemy, cardData));
                 TrackEffect(enemy, effect);
             }
@@ -222,10 +244,10 @@ public class WeatherCardDeckManager : MonoBehaviour
 
         float originalSpeed = enemy.Model.CurrentSpeed;
         bool wasMoving = enemy.Model.IsMoving;
+
         enemy.Model.SetSpeed(0f);
         enemy.Model.SetMoving(false);
 
-        Debug.Log($"[Thorns] Stun de {enemy.name} pendant {cardData.stunDuration}s");
 
         float elapsed = 0f;
         while (elapsed < cardData.stunDuration)
@@ -267,8 +289,13 @@ public class WeatherCardDeckManager : MonoBehaviour
             activeEffects.Remove(enemy);
         }
     }
+
     public void OnEnemyDeath(EnemyController enemy)
     {
+        if (WeatherEffectVisualizer.Instance != null)
+        {
+            WeatherEffectVisualizer.Instance.RemoveAllEffectsFromEnemy(enemy);
+        }
         if (activeEffects.ContainsKey(enemy))
         {
             foreach (var effect in activeEffects[enemy])

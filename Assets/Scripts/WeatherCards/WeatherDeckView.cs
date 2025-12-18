@@ -69,7 +69,7 @@ public class WeatherDeckView : MonoBehaviour
 
         if (prefabToUse == null)
         {
-            Debug.LogError("[WeatherDeckView] Aucun prefab disponible pour la Weather Card");
+            Debug.LogError("[WeatherDeckView] aucun prefab dispo pour la weather cards");
             return;
         }
 

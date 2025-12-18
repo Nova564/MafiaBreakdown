@@ -17,12 +17,12 @@ MonoBehaviour:
   cardColor: {r: 1, g: 1, b: 1, a: 1}
   cardPrefab: {fileID: 237415924934302300, guid: 4ce15178da61b0941b0146ca9ebc4518, type: 3}
   effectType: 0
-  dropChancePercent: 100
+  dropChancePercent: 30.5
   effectDuration: 5
-  damagePerSecond: 5
-  speedMultiplier: 1
-  stunDuration: 0
-  effectPrefab: {fileID: 1708208299022897453, guid: 9f45d806811559e4dbf384580b0e4474, type: 3}
+  damagePerSecond: 50
+  speedMultiplier: 0.474
+  stunDuration: 5
+  effectPrefab: {fileID: 0}
   effectSprite: {fileID: 3465286685962602723, guid: 7ad99986b5568814aaea32c263e79941, type: 3}
   animationSprites:
   - {fileID: 3465286685962602723, guid: 7ad99986b5568814aaea32c263e79941, type: 3}
