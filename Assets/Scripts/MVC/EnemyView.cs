@@ -30,7 +30,7 @@ public class EnemyView : MonoBehaviour
                 enemyImage = gameObject.AddComponent<Image>();
             }
         }
-
+        enemyImage.preserveAspect = true;
         ApplyFlip();
         SetupHealthBar();
     }
