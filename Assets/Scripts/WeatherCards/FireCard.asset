@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe4d4e430064ea94f80124abfd9b4398, type: 3}
+  m_Name: FireCard
+  m_EditorClassIdentifier: 
+  cardName: FireCard
+  cardSprite: {fileID: 4765518676241773232, guid: 2b072c0c8f9b1814ea1b809c75276403, type: 3}
+  cardColor: {r: 1, g: 1, b: 1, a: 1}
+  cardPrefab: {fileID: 237415924934302300, guid: 4ce15178da61b0941b0146ca9ebc4518, type: 3}
+  effectType: 0
+  dropChancePercent: 30.5
+  effectDuration: 5
+  damagePerSecond: 50
+  speedMultiplier: 0.474
+  stunDuration: 5
+  effectPrefab: {fileID: 0}
+  effectSprite: {fileID: 3465286685962602723, guid: 7ad99986b5568814aaea32c263e79941, type: 3}
+  animationSprites:
+  - {fileID: 3465286685962602723, guid: 7ad99986b5568814aaea32c263e79941, type: 3}
+  - {fileID: 6653994858678897968, guid: 7ad99986b5568814aaea32c263e79941, type: 3}
+  - {fileID: -9091539399625358973, guid: 7ad99986b5568814aaea32c263e79941, type: 3}
+  - {fileID: 781045095500365311, guid: 7ad99986b5568814aaea32c263e79941, type: 3}
+  animationSpeed: 10
