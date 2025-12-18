@@ -195,6 +195,8 @@ public class EnemySpawner : MonoBehaviour
             yield return new WaitForSeconds(0.5f);
         }
 
+        NotificationManager.Instance.Show($"Vague {currentWave} terminé", 2f);
+        NotificationManager.Instance.Show("Attention à la suite", 2f);
         Debug.Log($"[EnemySpawner] Vague {currentWave} terminée");
     }
 
