@@ -7,6 +7,8 @@ public class DefenseCardModel
     private int slotIndex;
     private bool isPlaced;
     private bool isDragging;
+    private bool isHovering;
+    private bool hasPlayedSpawnAnimation;
     private float currentHealth;
     private bool isDestroyed;
     private int row;
@@ -16,6 +18,8 @@ public class DefenseCardModel
     public int SlotIndex => slotIndex;
     public bool IsPlaced => isPlaced;
     public bool IsDragging => isDragging;
+    public bool IsHovering => isHovering;
+    public bool HasPlayedSpawnAnimation => hasPlayedSpawnAnimation;
     public float CurrentHealth => currentHealth;
     public float MaxHealth => cardData.maxHealth;
     public float HealthPercent => currentHealth / MaxHealth;
@@ -25,6 +29,7 @@ public class DefenseCardModel
 
     public event Action<bool> OnPlacedStateChanged;
     public event Action<bool> OnDraggingStateChanged;
+    public event Action<bool> OnHoveringStateChanged;
     public event Action<float> OnHealthChanged;
     public event Action OnDestroyed;
 
@@ -34,6 +39,8 @@ public class DefenseCardModel
         slotIndex = slot;
         isPlaced = false;
         isDragging = false;
+        isHovering = false;
+        hasPlayedSpawnAnimation = false;
         currentHealth = data.maxHealth;
         isDestroyed = false;
         row = -1;
@@ -58,6 +65,20 @@ public class DefenseCardModel
             isDragging = dragging;
             OnDraggingStateChanged?.Invoke(isDragging);
         }
+    }
+
+    public void SetHovering(bool hovering)
+    {
+        if (isHovering != hovering)
+        {
+            isHovering = hovering;
+            OnHoveringStateChanged?.Invoke(isHovering);
+        }
+    }
+
+    public void MarkSpawnAnimationPlayed()
+    {
+        hasPlayedSpawnAnimation = true;
     }
 
     public void TakeDamage(float damage)

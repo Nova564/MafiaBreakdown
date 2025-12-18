@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using System.Collections;
 
 public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
@@ -86,6 +87,11 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         {
             CardInspectController.Instance.SetHoveredCard(controller);
         }
+
+        if (controller != null)
+        {
+            controller.OnPointerEnter();
+        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -93,6 +99,11 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         if (CardInspectController.Instance != null && controller != null)
         {
             CardInspectController.Instance.ClearHoveredCard(controller);
+        }
+
+        if (controller != null)
+        {
+            controller.OnPointerExit();
         }
     }
 
@@ -292,6 +303,49 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         }
     }
 
+    public IEnumerator PlaySummonFadeOut(float duration = 0.5f)
+    {
+        Color startColor = cardImage.color;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / duration;
+
+            float alpha = Mathf.Lerp(1f, 0f, t);
+            cardImage.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
+
+            float scale = Mathf.Lerp(1f, 0.8f, t);
+            rectTransform.localScale = Vector3.one * scale;
+
+            yield return null;
+        }
+
+        cardImage.color = new Color(startColor.r, startColor.g, startColor.b, 0f);
+        rectTransform.localScale = Vector3.one * 0.8f;
+    }
+
+    public void HideCard()
+    {
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = 0f;
+            canvasGroup.blocksRaycasts = false;
+            canvasGroup.interactable = false;
+        }
+
+        if (cardImage != null)
+        {
+            cardImage.raycastTarget = false;
+        }
+
+        if (healthBarContainer != null)
+        {
+            healthBarContainer.gameObject.SetActive(false);
+        }
+    }
+
     public void FadeOut(float duration)
     {
         if (cardImage != null)
@@ -300,19 +354,34 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         }
     }
 
-    private System.Collections.IEnumerator FadeOutCoroutine(float duration)
+    private IEnumerator FadeOutCoroutine(float duration)
     {
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = 1f;
+        }
+
         Color startColor = cardImage.color;
+        startColor.a = 1f;
+        cardImage.color = startColor;
+
         float elapsed = 0f;
 
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float alpha = Mathf.Lerp(1f, 0f, elapsed / duration);
+            float t = elapsed / duration;
+
+            float alpha = Mathf.Lerp(1f, 0f, t);
             cardImage.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
+
+            float scale = Mathf.Lerp(1f, 0.85f, t);
+            rectTransform.localScale = Vector3.one * scale;
+
             yield return null;
         }
 
         cardImage.color = new Color(startColor.r, startColor.g, startColor.b, 0f);
+        rectTransform.localScale = Vector3.one * 0.85f;
     }
 }

@@ -82,6 +82,8 @@ MonoBehaviour:
   emptyColor: {r: 1, g: 1, b: 1, a: 0.3}
   occupiedColor: {r: 0.5, g: 1, b: 0.5, a: 0.5}
   hoverColor: {r: 1, g: 1, b: 0.5, a: 0.5}
+  colorVariation: 0
+  cellSprite: {fileID: 0}
 --- !u!114 &5394162390332213371
 MonoBehaviour:
   m_ObjectHideFlags: 0
