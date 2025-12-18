@@ -1,27 +1,81 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using TMPro;
 
 public class EnemySpawner : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GridController gridController;
     [SerializeField] private RectTransform enemyContainer;
+    [SerializeField] private TextMeshProUGUI waveCounterText;
 
     [Header("Enemy Types")]
     [SerializeField] private EnemyData[] enemyTypes;
 
-    [Header("Spawn Settings")]
-    [SerializeField] private float spawnInterval = 3f;
+    [Header("Wave Settings")]
+    [SerializeField] private int firstWaveSpawn = 10;
+    [SerializeField] private int numberOfWaves = 10;
+    [SerializeField] private float difficultyMultiplier = 1.2f;
+    [SerializeField] private int enemyAdditionPerWave = 5;
+    [SerializeField] private float spawnIntervalReduction = 0.5f;
+    [SerializeField] private float baseSpawnInterval = 3f;
+    [SerializeField] private float minSpawnInterval = 0.5f;
 
     [SerializeField] private EnemyController enemyPrefab;
 
     private List<EnemyController> activeEnemies = new List<EnemyController>();
     private bool isSpawning = false;
+    private int currentWave = 0;
+    private int enemiesSpawnedThisWave = 0;
+    private int enemiesToSpawnThisWave = 0;
+    private float currentSpawnInterval;
+    private float currentDifficultyMultiplier = 1f;
+
+    private Dictionary<EnemyData, EnemyDataCache> baseEnemyDataCache = new Dictionary<EnemyData, EnemyDataCache>();
 
     private void Start()
     {
+        CacheBaseEnemyData();
         StartCoroutine(InitializeSpawner());
+    }
+
+    private void CacheBaseEnemyData()
+    {
+        baseEnemyDataCache.Clear();
+
+        if (enemyTypes != null)
+        {
+            foreach (EnemyData enemyData in enemyTypes)
+            {
+                if (enemyData != null)
+                {
+                    baseEnemyDataCache[enemyData] = new EnemyDataCache
+                    {
+                        maxHealth = enemyData.maxHealth,
+                        moveSpeed = enemyData.moveSpeed,
+                        attackDamage = enemyData.attackDamage
+                    };
+                }
+            }
+        }
+    }
+
+    private void ResetEnemyData()
+    {
+        if (enemyTypes != null)
+        {
+            foreach (EnemyData enemyData in enemyTypes)
+            {
+                if (enemyData != null && baseEnemyDataCache.ContainsKey(enemyData))
+                {
+                    EnemyDataCache cache = baseEnemyDataCache[enemyData];
+                    enemyData.maxHealth = cache.maxHealth;
+                    enemyData.moveSpeed = cache.moveSpeed;
+                    enemyData.attackDamage = cache.attackDamage;
+                }
+            }
+        }
     }
 
     private IEnumerator InitializeSpawner()
@@ -34,7 +88,8 @@ public class EnemySpawner : MonoBehaviour
         yield return new WaitForEndOfFrame();
 
         SetupEnemyContainer();
-        StartSpawning();
+        currentSpawnInterval = baseSpawnInterval;
+        StartWaveSystem();
     }
 
     private void SetupEnemyContainer()
@@ -58,33 +113,99 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    [ContextMenu("Start Spawning")]
-    public void StartSpawning()
+    [ContextMenu("Start Wave System")]
+    public void StartWaveSystem()
     {
         if (!isSpawning)
         {
+            ResetWaveSystem();
             isSpawning = true;
-            StartCoroutine(SpawnRoutine());
+            StartCoroutine(WaveSystemRoutine());
         }
     }
 
-    [ContextMenu("Stop Spawning")]
-    public void StopSpawning()
+    [ContextMenu("Stop Wave System")]
+    public void StopWaveSystem()
     {
         isSpawning = false;
         StopAllCoroutines();
+        ResetWaveSystem();
     }
 
-    private IEnumerator SpawnRoutine()
+    private void ResetWaveSystem()
     {
-        while (isSpawning)
+        currentWave = 0;
+        enemiesSpawnedThisWave = 0;
+        enemiesToSpawnThisWave = 0;
+        currentSpawnInterval = baseSpawnInterval;
+        currentDifficultyMultiplier = 1f;
+        ResetEnemyData();
+    }
+
+    private IEnumerator WaveSystemRoutine()
+    {
+        while (isSpawning && currentWave < numberOfWaves)
         {
-            SpawnRandomEnemy();
-            yield return new WaitForSeconds(spawnInterval);
+            currentWave++;
+            StartNewWave();
+            yield return StartCoroutine(SpawnWave());
+            yield return StartCoroutine(WaitForWaveCompletion());
+
+            // délai entre les vagues
+            yield return new WaitForSeconds(2f);
+        }
+
+        if (currentWave >= numberOfWaves)
+        {
+            OnAllWavesCompleted();
         }
     }
 
-    [ContextMenu("Spawn Random Enemy")]
+    private void StartNewWave()
+    {
+        currentDifficultyMultiplier = Mathf.Pow(difficultyMultiplier, currentWave - 1);
+
+        int additionalEnemies = Mathf.RoundToInt((currentWave - 1) * enemyAdditionPerWave * currentDifficultyMultiplier);
+        enemiesToSpawnThisWave = firstWaveSpawn + additionalEnemies;
+
+        currentSpawnInterval = Mathf.Max(
+            minSpawnInterval,
+            baseSpawnInterval - ((currentWave - 1) * spawnIntervalReduction)
+        );
+
+        enemiesSpawnedThisWave = 0;
+
+        UpdateWaveCounter();
+    }
+
+    private IEnumerator SpawnWave()
+    {
+        while (enemiesSpawnedThisWave < enemiesToSpawnThisWave)
+        {
+            SpawnRandomEnemy();
+            enemiesSpawnedThisWave++;
+            yield return new WaitForSeconds(currentSpawnInterval);
+        }
+    }
+
+    private IEnumerator WaitForWaveCompletion()
+    {
+        while (activeEnemies.Count > 0)
+        {
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        Debug.Log($"[EnemySpawner] Vague {currentWave} terminée");
+    }
+
+    private void UpdateWaveCounter()
+    {
+        if (waveCounterText != null)
+        {
+            waveCounterText.text = $"VAGUE {currentWave}/{numberOfWaves}";
+        }
+    }
+
     public void SpawnRandomEnemy()
     {
         if (enemyTypes == null || enemyTypes.Length == 0)
@@ -129,7 +250,24 @@ public class EnemySpawner : MonoBehaviour
         Vector2 spawnPosition = GetSpawnPosition(row);
         enemyController.Initialize(enemyData, row, spawnPosition, gridController);
 
+        ApplyDifficultyMultiplier(enemyController);
+
         activeEnemies.Add(enemyController);
+    }
+
+    private void ApplyDifficultyMultiplier(EnemyController enemy)
+    {
+        if (currentDifficultyMultiplier <= 1f) return;
+
+        EnemyModel model = enemy.Model;
+
+        float healthBoost = model.MaxHealth * (currentDifficultyMultiplier - 1f);
+        model.Heal(healthBoost);
+
+        model.MultiplySpeed(currentDifficultyMultiplier);
+
+        float boostedAttack = model.EnemyData.attackDamage * currentDifficultyMultiplier;
+
     }
 
     private Vector2 GetSpawnPosition(int row)
@@ -159,5 +297,27 @@ public class EnemySpawner : MonoBehaviour
     public List<EnemyController> GetActiveEnemies()
     {
         return activeEnemies;
+    }
+
+    private void OnAllWavesCompleted()
+    {
+        //gérer la victoire ici
+        ResetWaveSystem();
+    }
+
+    private void OnDestroy()
+    {
+        ResetEnemyData();
+    }
+
+    public int CurrentWave => currentWave;
+    public int TotalWaves => numberOfWaves;
+    public int ActiveEnemyCount => activeEnemies.Count;
+
+    private class EnemyDataCache // valeur qui vont changer, les stocker pour le reset après une session de jeu
+    {
+        public float maxHealth;
+        public float moveSpeed;
+        public float attackDamage;
     }
 }

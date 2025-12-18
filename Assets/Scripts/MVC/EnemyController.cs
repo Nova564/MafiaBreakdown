@@ -45,6 +45,7 @@ public class EnemyController : MonoBehaviour
         model.OnMovementChanged += OnMovementChanged;
         model.OnAttackStateChanged += OnAttackStateChanged;
         model.OnTargetChanged += OnTargetChanged;
+        model.OnSpeedChanged += OnSpeedChanged; 
 
         attackTimer = 0f;
         isInitialized = true;
@@ -74,7 +75,7 @@ public class EnemyController : MonoBehaviour
     private void Move()
     {
         Vector2 currentPos = view.GetPosition();
-        currentPos.x -= model.EnemyData.moveSpeed * Time.deltaTime;
+        currentPos.x -= model.CurrentSpeed * Time.deltaTime;
         view.SetPosition(currentPos);
     }
 
@@ -91,7 +92,7 @@ public class EnemyController : MonoBehaviour
             float signedDistance = defenseWorldPos.x - enemyWorldPos.x;
 
             // s'arreter un peu avant 
-            float safetyMargin = model.EnemyData.moveSpeed * Time.deltaTime * 3f;
+            float safetyMargin = model.CurrentSpeed * Time.deltaTime * 3f;
             float effectiveRange = cachedAttackRange + safetyMargin;
 
 
@@ -226,6 +227,13 @@ public class EnemyController : MonoBehaviour
 
     private void OnDeath()
     {
+        WeatherCardDeckManager weatherManager = FindFirstObjectByType<WeatherCardDeckManager>();
+        if (weatherManager != null)
+        {
+            weatherManager.OnEnemyKilled();
+            weatherManager.OnEnemyDeath(this); 
+        }
+
         view.PlayDeathAnimation();
         StartCoroutine(DeathSequence());
     }
@@ -234,6 +242,12 @@ public class EnemyController : MonoBehaviour
     {
         view.FadeOut(0.5f);
         yield return new WaitForSeconds(0.5f);
+        EnemySpawner spawner = FindFirstObjectByType<EnemySpawner>();
+        if (spawner != null)
+        {
+            spawner.OnEnemyDestroyed(this);
+        }
+
         Destroy(gameObject);
     }
 
@@ -256,6 +270,13 @@ public class EnemyController : MonoBehaviour
         //ici quand la cible change
     }
 
+    private void OnSpeedChanged(float newSpeed)
+    {
+        // eventuellement ajuster la vitesse de l'animation de marche
+        // view.SetAnimationSpeed(newSpeed / model.EnemyData.moveSpeed);
+        Debug.Log($"[EnemyController] {model.EnemyData.enemyName} vitesse changée: {newSpeed:F2}");
+    }
+
     private void OnDestroy()
     {
         if (model != null)
@@ -265,6 +286,7 @@ public class EnemyController : MonoBehaviour
             model.OnMovementChanged -= OnMovementChanged;
             model.OnAttackStateChanged -= OnAttackStateChanged;
             model.OnTargetChanged -= OnTargetChanged;
+            model.OnSpeedChanged -= OnSpeedChanged;
         }
     }
 }

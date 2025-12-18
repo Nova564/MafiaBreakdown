@@ -23,6 +23,6 @@ MonoBehaviour:
   defenseType: 0
   elixirCost: 5
   maxHealth: 100
-  attackDamage: 1
+  attackDamage: 100
   attackSpeed: 1
   attackRange: 100
