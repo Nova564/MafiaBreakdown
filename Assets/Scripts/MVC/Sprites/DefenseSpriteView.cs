@@ -14,7 +14,7 @@ public class DefenseSpriteView : MonoBehaviour
 
     [Header("Projectile Settings")]
     [SerializeField] private Sprite projectileSprite;
-    [SerializeField] private float projectileSpeed = 300f;
+    [SerializeField] private float projectileSpeed = 3000f;
     [SerializeField] private Vector2 projectileSize = new Vector2(40f, 40f);
 
     public RectTransform RectTransform => rectTransform;

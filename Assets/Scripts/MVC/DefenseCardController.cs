@@ -103,7 +103,6 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
                 defenseSpriteView.PlayAttackAnimation();
             }
 
-            // Tirer selon l'intervalle
             if (attackTimer >= attackInterval)
             {
                 attackTimer = 0f;
@@ -111,17 +110,15 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
                 // Vérifier si c'est une attaque à projectile
                 if (model.CardData.projectileSprite != null && defenseSpriteView != null)
                 {
-                    // Attaque avec projectile
+                    // Infliger les dégâts IMMÉDIATEMENT (pas à l'arrivée du projectile)
+                    nearestEnemy.TakeDamage(model.CardData.attackDamage);
+
+                    // Lancer le projectile (purement visuel)
                     defenseSpriteView.FireProjectile(
                         nearestEnemy,
                         model.CardData.attackDamage,
-                        (enemy, dmg) =>
-                        {
-                            if (enemy != null && enemy.Model != null && enemy.Model.IsAlive)
-                            {
-                                enemy.TakeDamage(dmg);
-                            }
-                        });
+                        null // Pas de callback, les dégâts sont déjà infligés
+                    );
                 }
                 else
                 {
@@ -322,7 +319,6 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         model.OnHealthChanged -= OnHealthChanged;
         model.OnHealthChanged += OnDefenseSpriteHealthChanged;
 
-        // Fade-in alpha uniquement
         yield return defenseSpriteView.PlaySpawnFadeIn(spriteSpawnDuration);
     }
 

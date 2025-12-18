@@ -50,7 +50,7 @@ public class ProjectileController : MonoBehaviour
 
     private IEnumerator MoveToTarget()
     {
-        float maxTime = 10f;
+        float maxTime = 1f;
         float elapsed = 0f;
 
         while (elapsed < maxTime)
@@ -68,10 +68,6 @@ public class ProjectileController : MonoBehaviour
 
                 if (distance < 30f)
                 {
-                    if (targetEnemy.Model != null && targetEnemy.Model.IsAlive)
-                    {
-                        onHit?.Invoke(targetEnemy, damage);
-                    }
                     Destroy(gameObject);
                     yield break;
                 }

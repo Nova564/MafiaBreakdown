@@ -15,7 +15,6 @@ GameObject:
   - component: {fileID: 2836579787233897324}
   - component: {fileID: -5812526913635466494}
   - component: {fileID: 4754595458627651324}
-  - component: {fileID: 8379960296991435454}
   m_Layer: 5
   m_Name: CardPrefab
   m_TagString: Untagged
@@ -143,20 +142,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   dragWidthMultiplier: 0.7
   dragHeightMultiplier: 0.7
+  dragScaleMin: 0.9
+  dragScaleMax: 1.2
+  dragScaleSpeed: 5
   cardFadeOutDuration: 0.5
   vfxWaitDuration: 0.3
   spriteSpawnDuration: 0.4
   vfxLifetime: 1.5
   deathFadeOutDuration: 0.5
---- !u!114 &8379960296991435454
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1390030583645161829}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 88913aba1ad56954ebe86d996cd5ec55, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
