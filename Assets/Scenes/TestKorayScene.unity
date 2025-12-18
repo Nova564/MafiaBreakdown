@@ -336,6 +336,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   defeatSceneName: DeathMenu
+  winSceneName: WinMenu
 --- !u!4 &521523912
 Transform:
   m_ObjectHideFlags: 0

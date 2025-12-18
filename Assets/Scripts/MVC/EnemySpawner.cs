@@ -301,7 +301,7 @@ public class EnemySpawner : MonoBehaviour
 
     private void OnAllWavesCompleted()
     {
-        //gérer la victoire ici
+        GameManager.Instance.Win();
         ResetWaveSystem();
     }
 

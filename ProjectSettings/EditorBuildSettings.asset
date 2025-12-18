@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/DeathMenu.unity
     guid: 92226da0195d39d41b2930681b090fac
+  - enabled: 1
+    path: Assets/Scenes/WinMenu.unity
+    guid: a7e7bcb05c3f8e74d84dced0f441d390
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
