@@ -623,10 +623,6 @@ PrefabInstance:
     m_TransformParent: {fileID: 435890997}
     m_Modifications:
     - target: {fileID: 5107944834789423043, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
-      propertyPath: enemyPrefab
-      value: 
-      objectReference: {fileID: 8217457081090391943, guid: 90217b6083b4b2442bd2c2082c112059, type: 3}
-    - target: {fileID: 5107944834789423043, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
       propertyPath: gridController
       value: 
       objectReference: {fileID: 908943243}
