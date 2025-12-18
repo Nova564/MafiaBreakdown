@@ -45,8 +45,6 @@ GameObject:
   m_Component:
   - component: {fileID: 5244998713823038739}
   - component: {fileID: 5107944834789423043}
-  - component: {fileID: 2805906250309120006}
-  - component: {fileID: 1477836651960348134}
   m_Layer: 5
   m_Name: EnemySpawner
   m_TagString: Untagged
@@ -91,31 +89,4 @@ MonoBehaviour:
   enemyTypes:
   - {fileID: 11400000, guid: f14680f0910ff0846b169ba48f78ae23, type: 2}
   spawnInterval: 4
-  enemySizeMultiplier: 0.9
---- !u!114 &2805906250309120006
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7981792154477799709}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 61212c108fb8da6438b60e770d9bba63, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  enemyImage: {fileID: 3437867597027948233, guid: f69bd32715627ec41a3546cc93812c13, type: 3}
-  healthBarFill: {fileID: 3437867597027948233, guid: f69bd32715627ec41a3546cc93812c13, type: 3}
-  healthBarContainer: {fileID: 4884304117965837365}
---- !u!114 &1477836651960348134
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7981792154477799709}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 444ed93bd5c77904b860d10ba1bb1cdb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  enemyPrefab: {fileID: 8217457081090391943, guid: 90217b6083b4b2442bd2c2082c112059, type: 3}
