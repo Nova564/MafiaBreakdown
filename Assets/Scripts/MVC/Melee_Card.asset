@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4904f0b1aee879438de95a9eeabae5c, type: 3}
+  m_Name: Melee_Card
+  m_EditorClassIdentifier: 
+  cardSprite: {fileID: 21300000, guid: 076b7004f0dd3e24c8ee653c63e391c0, type: 3}
+  cardColor: {r: 1, g: 1, b: 1, a: 1}
+  defenseColor: {r: 0.9528302, g: 0.9528302, b: 0.9528302, a: 1}
+  defenseSprite: {fileID: 4723107735738678597, guid: 1ea5bfe5c74cfed40bb42267bcddffa3, type: 3}
+  defensePrefab: {fileID: 8033933015246645821, guid: 7fba3c76e5e2247428b0cf2ac72e10a0, type: 3}
+  summonEffectPrefab: {fileID: 5976521611709822044, guid: a971ebad87bd5f040b62fb016415f6e1, type: 3}
+  animatorController: {fileID: 0}
+  projectileSprite: {fileID: 4130640169021434097, guid: 73ebe0c2f061c8c4a96b778c181af3fd, type: 3}
+  cardPrefab: {fileID: 1390030583645161829, guid: ae8be67f453869a438a0abc2cc0d58d5, type: 3}
+  cardName: Melee card
+  description: Close range fighter with his bat, strike whoever come close enough
+    dealing 25 damage per hit ! It can only due to his stamina hit every 2 seconds
+  defenseType: 0
+  elixirCost: 1
+  maxHealth: 100
+  attackDamage: 100
+  attackSpeed: 1
+  attackRange: 1000

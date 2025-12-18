@@ -1103,7 +1103,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7593697064569709298, guid: 592f977c2ec5750428146e2aaa626762, type: 3}
       propertyPath: m_fontSize
-      value: 62.8
+      value: 73.55
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4904f0b1aee879438de95a9eeabae5c, type: 3}
+  m_Name: Cigar_Defense
+  m_EditorClassIdentifier: 
+  cardSprite: {fileID: 847937817802157448, guid: c9c1612e31dba794a9d39e23c26d298a, type: 3}
+  cardColor: {r: 1, g: 1, b: 1, a: 1}
+  defenseColor: {r: 0.9528302, g: 0.9528302, b: 0.9528302, a: 1}
+  defenseSprite: {fileID: 0}
+  defensePrefab: {fileID: 4901771817148898051, guid: 36f19ce752cc3604bb61e7f1a8b632f8, type: 3}
+  summonEffectPrefab: {fileID: 5976521611709822044, guid: a971ebad87bd5f040b62fb016415f6e1, type: 3}
+  animatorController: {fileID: 0}
+  projectileSprite: {fileID: 4130640169021434097, guid: 73ebe0c2f061c8c4a96b778c181af3fd, type: 3}
+  cardPrefab: {fileID: 1390030583645161829, guid: 5b3d57ecbed76c04ca461c03b240e22d, type: 3}
+  cardName: Cigar Defense
+  description: 
+  defenseType: 0
+  elixirCost: 1
+  maxHealth: 100
+  attackDamage: 100
+  attackSpeed: 1
+  attackRange: 1000
