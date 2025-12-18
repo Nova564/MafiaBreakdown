@@ -25,4 +25,4 @@ MonoBehaviour:
   maxHealth: 100
   attackDamage: 100
   attackSpeed: 1
-  attackRange: 100
+  attackRange: 10
