@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+//using UnityEditor.Build.Content;
 using UnityEngine;
 
 public class EnemyController : MonoBehaviour
@@ -212,6 +213,9 @@ public class EnemyController : MonoBehaviour
     {
         //gérer quand l'ennemi touche la base peut etre animation + gerer gameover
         Debug.Log($"[EnemyController] {model.EnemyData.enemyName} a touché la base c'est lose");
+
+        GameManager.Instance.Defeat();
+
         Destroy(gameObject);
     }
 
