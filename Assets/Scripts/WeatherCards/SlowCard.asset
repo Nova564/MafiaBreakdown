@@ -17,12 +17,31 @@ MonoBehaviour:
   cardColor: {r: 1, g: 1, b: 1, a: 1}
   cardPrefab: {fileID: 0}
   effectType: 1
-  dropChancePercent: 32
+  dropChancePercent: 39.2
   effectDuration: 5
   damagePerSecond: 5
   speedMultiplier: 0.5
   stunDuration: 3
   effectPrefab: {fileID: 0}
-  effectSprite: {fileID: 0}
-  animationSprites: []
+  effectSprite: {fileID: -922402802239089382, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  animationSprites:
+  - {fileID: 7028616704906629411, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: -922402802239089382, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: 1526234616134381953, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: 7230141825694988423, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: -6852413920901843825, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: -4064551203848457016, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: 1803017055209536957, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: -1250627368746320687, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: -5583889777937122703, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: 6114468310757106108, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: -5403655600736870673, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: -3810366816583258138, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: 8178406412876916167, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: 2800114869125824654, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: 1235921872844124808, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: -2771442369747122588, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: -6773332576481368847, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: -794614636580330227, guid: bb53851b5dd75064c991adccac76a286, type: 3}
+  - {fileID: -3617000372212383360, guid: bb53851b5dd75064c991adccac76a286, type: 3}
   animationSpeed: 10
