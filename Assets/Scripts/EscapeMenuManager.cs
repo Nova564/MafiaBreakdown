@@ -30,6 +30,11 @@ public class EscapeMenuManager : MonoBehaviour
 
     public void ToggleMenu()
     {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMenuClickSound();
+        }
+
         if (isOpen)
             CloseMenu();
         else
@@ -47,6 +52,11 @@ public class EscapeMenuManager : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMenuMusic();
+        }
+
         isOpen = true;
     }
 
@@ -58,11 +68,21 @@ public class EscapeMenuManager : MonoBehaviour
         SceneManager.UnloadSceneAsync(escapeMenuSceneName);
         Time.timeScale = 1f;
 
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayGameplayMusic();
+        }
+
         isOpen = false;
     }
 
     public void BackMainMenu()
     {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMenuClickSound();
+        }
+
         ToggleMenu();
         SceneManager.LoadScene(mainMenuSceneName);
     }

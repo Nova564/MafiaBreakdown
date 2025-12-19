@@ -25,6 +25,16 @@ public class GridController : MonoBehaviour
         InitializeGrid();
     }
 
+    private void Start()
+    {
+        UpdateGridSizes();
+    }
+
+    private void Update()
+    {
+        UpdateGridSizes();
+    }
+
     public void SetDeckController(CardDeckController controller)
     {
         deckController = controller;
@@ -32,10 +42,20 @@ public class GridController : MonoBehaviour
 
     private void InitializeGrid()
     {
-        gridModel = new GridModel(rows, columns);
+        gridModel = new GridModel(
+            rows,
+            columns,
+            gridView.CellWidthPercent,
+            gridView.CellHeightPercent,
+            gridView.SpacingWidthPercent,
+            gridView.SpacingHeightPercent
+        );
+
         gridView.Initialize(rows, columns);
 
         gridModel.OnCellStateChanged += OnCellStateChanged;
+        gridModel.OnGridSizeChanged += OnGridSizeChanged;
+
         for (int r = 0; r < rows; r++)
         {
             for (int c = 0; c < columns; c++)
@@ -43,11 +63,23 @@ public class GridController : MonoBehaviour
                 GridCellView cellView = gridView.GetCellView(r, c);
                 if (cellView != null)
                 {
+                    Color cellColor = gridModel.CalculateCellColor(r, Color.white, -0.06f);
+                    gridView.InitializeCellView(cellView, r, c, cellColor);
                     AddCellEventHandlers(cellView);
                 }
             }
         }
+
         IsInitialized = true;
+    }
+
+    private void UpdateGridSizes()
+    {
+        Vector2 canvasSize = gridView.GetCanvasSize();
+        if (canvasSize != Vector2.zero)
+        {
+            gridModel.UpdateGridSizes(canvasSize);
+        }
     }
 
     private void AddCellEventHandlers(GridCellView cellView)
@@ -57,26 +89,22 @@ public class GridController : MonoBehaviour
             trigger = cellView.gameObject.AddComponent<EventTrigger>();
         trigger.triggers.Clear();
 
-        EventTrigger.Entry pointerEnter = new EventTrigger.Entry
-        {
-            eventID = EventTriggerType.PointerEnter
-        };
-        pointerEnter.callback.AddListener((data) => OnCellPointerEnter(cellView, (PointerEventData)data));
-        trigger.triggers.Add(pointerEnter);
+        AddEventTrigger(trigger, EventTriggerType.PointerEnter,
+            (data) => OnCellPointerEnter(cellView, (PointerEventData)data));
 
-        EventTrigger.Entry pointerExit = new EventTrigger.Entry
-        {
-            eventID = EventTriggerType.PointerExit
-        };
-        pointerExit.callback.AddListener((data) => OnCellPointerExit(cellView, (PointerEventData)data));
-        trigger.triggers.Add(pointerExit);
+        AddEventTrigger(trigger, EventTriggerType.PointerExit,
+            (data) => OnCellPointerExit(cellView, (PointerEventData)data));
 
-        EventTrigger.Entry drop = new EventTrigger.Entry
-        {
-            eventID = EventTriggerType.Drop
-        };
-        drop.callback.AddListener((data) => OnCellDrop(cellView, (PointerEventData)data));
-        trigger.triggers.Add(drop);
+        AddEventTrigger(trigger, EventTriggerType.Drop,
+            (data) => OnCellDrop(cellView, (PointerEventData)data));
+    }
+
+    private void AddEventTrigger(EventTrigger trigger, EventTriggerType eventType,
+                                  UnityEngine.Events.UnityAction<BaseEventData> callback)
+    {
+        EventTrigger.Entry entry = new EventTrigger.Entry { eventID = eventType };
+        entry.callback.AddListener(callback);
+        trigger.triggers.Add(entry);
     }
 
     private void OnCellPointerEnter(GridCellView cellView, PointerEventData eventData)
@@ -112,7 +140,7 @@ public class GridController : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning($"[GridController] pas de defensecontroller sur l'objet ");
+            Debug.LogWarning("[GridController] Pas de DefenseCardController sur l'objet");
         }
     }
 
@@ -128,28 +156,24 @@ public class GridController : MonoBehaviour
 
         if (gridModel.PlaceDefense(row, column, defenseData))
         {
-            Debug.Log($"[GridController] défense placed a :  ({row}, {column})");
+            Debug.Log($"[GridController] Défense placée à ({row}, {column})");
 
             GridCellView cellView = gridView.GetCellView(row, column);
             if (cellView != null)
             {
-                cardController.PlaceOnCell(cellView.RectTransform, gridView.CellSize, row, column, this);
+                cardController.PlaceOnCell(cellView.RectTransform, gridModel.CellSize, row, column, this);
             }
 
             return true;
         }
 
-        Debug.LogWarning($"[GridController] pas réussi a placer la defense a la ligne :  ({row} colonne : {column})");
+       
         return false;
     }
+
     public DefenseCardController GetDefenseAt(int row, int column)
     {
-        CellState cell = gridModel.GetCell(row, column);
-        if (cell != null && cell.IsOccupied && cell.PlacedDefense != null)
-        {
-            return cell.PlacedDefense.CardController;
-        }
-        return null;
+        return gridModel.GetDefenseControllerAt(row, column);
     }
 
     public void RemoveDefense(int row, int column)
@@ -162,19 +186,17 @@ public class GridController : MonoBehaviour
         gridView.UpdateCellState(row, column, cellState.IsOccupied);
     }
 
+    private void OnGridSizeChanged(Vector2 cellSize, Vector2 spacing)
+    {
+        gridView.UpdateGridLayoutSizes(cellSize, spacing);
+    }
+
     private void OnDestroy()
     {
         if (gridModel != null)
         {
             gridModel.OnCellStateChanged -= OnCellStateChanged;
+            gridModel.OnGridSizeChanged -= OnGridSizeChanged;
         }
     }
-}
-
-public class DefenseData
-{
-    public CardData CardData { get; set; }
-    public DefenseCardController CardController { get; set; }
-    public int Row { get; set; }
-    public int Column { get; set; }
 }

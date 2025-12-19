@@ -4,7 +4,6 @@ using UnityEngine.UI;
 public class GridCellView : MonoBehaviour
 {
     private Image cellImage;
-
     private Color emptyColor;
     private Color occupiedColor;
     private Color hoverColor;
@@ -33,21 +32,24 @@ public class GridCellView : MonoBehaviour
         SetEmpty();
     }
 
-    public void SetEmpty()
+    public void SetColor(Color color)
     {
         if (cellImage != null)
-            cellImage.color = emptyColor;
+            cellImage.color = color;
+    }
+
+    public void SetEmpty()
+    {
+        SetColor(emptyColor);
     }
 
     public void SetOccupied(bool occupied)
     {
-        if (cellImage != null)
-            cellImage.color = occupied ? occupiedColor : emptyColor;
+        SetColor(occupied ? occupiedColor : emptyColor);
     }
 
     public void SetHover()
     {
-        if (cellImage != null)
-            cellImage.color = hoverColor;
+        SetColor(hoverColor);
     }
 }

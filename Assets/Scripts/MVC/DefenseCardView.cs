@@ -1,10 +1,9 @@
 ﻿using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class DefenseCardView : MonoBehaviour
 {
     [SerializeField] private Image cardImage;
     [SerializeField] private Image healthBarFill;
@@ -13,13 +12,9 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     private RectTransform rectTransform;
     private CanvasGroup canvasGroup;
-    private Transform originalParent;
-    private int originalSiblingIndex;
-    private DefenseCardController controller;
 
     public RectTransform RectTransform => rectTransform;
     public CanvasGroup CanvasGroup => canvasGroup;
-    public Transform OriginalParent => originalParent;
 
     private void Awake()
     {
@@ -33,8 +28,6 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
         if (cardImage == null)
             cardImage = GetComponent<Image>();
-
-        controller = GetComponent<DefenseCardController>();
 
         SetupHealthBar();
     }
@@ -67,7 +60,6 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
             GameObject fillObj = new GameObject("Fill");
             fillObj.transform.SetParent(healthBarContainer, false);
             healthBarFill = fillObj.AddComponent<Image>();
-            healthBarFill.color = Color.cyan;
             healthBarFill.type = Image.Type.Filled;
             healthBarFill.fillMethod = Image.FillMethod.Horizontal;
             healthBarFill.fillOrigin = (int)Image.OriginHorizontal.Left;
@@ -83,37 +75,8 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         }
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        if (CardInspectController.Instance != null && controller != null)
-        {
-            CardInspectController.Instance.SetHoveredCard(controller);
-        }
-
-        if (controller != null)
-        {
-            controller.OnPointerEnter();
-        }
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        if (CardInspectController.Instance != null && controller != null)
-        {
-            CardInspectController.Instance.ClearHoveredCard(controller);
-        }
-
-        if (controller != null)
-        {
-            controller.OnPointerExit();
-        }
-    }
-
     public void Initialize(CardData cardData)
     {
-        originalParent = transform.parent;
-        originalSiblingIndex = transform.GetSiblingIndex();
-
         if (cardImage != null && cardData != null)
         {
             if (cardData.cardSprite != null)
@@ -131,25 +94,17 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         gameObject.SetActive(true);
     }
 
-    public void SetHealthPercent(float percent)
+    public void UpdateHealthBar(float percent, Color color, bool visible)
     {
         if (healthBarFill != null)
         {
             healthBarFill.fillAmount = Mathf.Clamp01(percent);
+            healthBarFill.color = color;
+        }
 
-            if (percent > 0.75f)
-                healthBarFill.color = Color.cyan;
-            else if (percent > 0.5f)
-                healthBarFill.color = Color.green;
-            else if (percent > 0.25f)
-                healthBarFill.color = Color.yellow;
-            else
-                healthBarFill.color = Color.red;
-
-            if (healthBarContainer != null)
-            {
-                healthBarContainer.gameObject.SetActive(percent < 1f);
-            }
+        if (healthBarContainer != null)
+        {
+            healthBarContainer.gameObject.SetActive(visible);
         }
     }
 
@@ -185,6 +140,14 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         }
     }
 
+    public void SetInteractable(bool interactable)
+    {
+        if (canvasGroup != null)
+        {
+            canvasGroup.interactable = interactable;
+        }
+    }
+
     public void SetPosition(Vector2 position)
     {
         rectTransform.localPosition = position;
@@ -195,185 +158,60 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         rectTransform.sizeDelta = size;
     }
 
+    public void SetScale(Vector3 scale)
+    {
+        rectTransform.localScale = scale;
+    }
+
     public void SetParent(Transform parent, bool worldPositionStays = true)
     {
         transform.SetParent(parent, worldPositionStays);
         rectTransform.localScale = Vector3.one;
     }
 
-    public void PrepareForDrag(Transform dragParent, float widthMultiplier, float heightMultiplier)
+    public void SetSiblingIndex(int index)
     {
-        Vector2 currentSize = Vector2.zero;
-
-        if (originalParent != null)
-        {
-            LayoutElement layoutElement = originalParent.GetComponent<LayoutElement>();
-            if (layoutElement != null)
-            {
-                currentSize = new Vector2(layoutElement.preferredWidth, layoutElement.preferredHeight);
-            }
-            else
-            {
-                RectTransform parentRect = originalParent as RectTransform;
-                if (parentRect != null)
-                {
-                    currentSize = parentRect.rect.size;
-                }
-                else
-                {
-                    currentSize = rectTransform.rect.size;
-                }
-            }
-        }
-        else
-        {
-            currentSize = rectTransform.rect.size;
-        }
-
-        Vector2 dragSize = new Vector2(
-            currentSize.x * widthMultiplier,
-            currentSize.y * heightMultiplier
-        );
-
-        Vector3 worldPosition = rectTransform.position;
-
-        transform.SetParent(dragParent, false);
-
-        rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
-        rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-        rectTransform.pivot = new Vector2(0.5f, 0.5f);
-
-        rectTransform.sizeDelta = dragSize;
-        rectTransform.anchoredPosition = Vector2.zero;
-
-        rectTransform.localScale = Vector3.one;
-        rectTransform.localRotation = Quaternion.identity;
-
-        rectTransform.position = worldPosition;
-
-        gameObject.SetActive(true);
+        transform.SetSiblingIndex(index);
     }
 
-    public void PlaceOnCell(RectTransform cellTransform, Vector2 cellSize)
+    public void SetAnchors(Vector2 min, Vector2 max, Vector2 pivot)
     {
-        rectTransform.SetParent(cellTransform, false);
+        rectTransform.anchorMin = min;
+        rectTransform.anchorMax = max;
+        rectTransform.pivot = pivot;
+    }
 
-        rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
-        rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-        rectTransform.pivot = new Vector2(0.5f, 0.5f);
+    public void SetAnchoredPosition(Vector2 position)
+    {
+        rectTransform.anchoredPosition = position;
+    }
 
-        rectTransform.anchoredPosition = Vector2.zero;
-        rectTransform.localRotation = Quaternion.identity;
-        rectTransform.localScale = Vector3.one;
+    public void SetRotation(Quaternion rotation)
+    {
+        rectTransform.localRotation = rotation;
+    }
 
-        rectTransform.sizeDelta = cellSize;
+    public void SetActive(bool active)
+    {
+        gameObject.SetActive(active);
+    }
 
+    public void ForceCanvasUpdate()
+    {
         Canvas.ForceUpdateCanvases();
-
-        SetRaycastTarget(false);
-        SetBlocksRaycasts(false);
-        if (healthBarContainer != null)
-        {
-            healthBarContainer.gameObject.SetActive(true);
-        }
-
-        gameObject.SetActive(true);
     }
 
-    public void ReturnToHand()
+    public void SetElixirTextEnabled(bool enabled)
     {
-        if (originalParent != null)
-        {
-            transform.SetParent(originalParent, false);
-            transform.SetSiblingIndex(originalSiblingIndex);
-
-            rectTransform.anchorMin = Vector2.zero;
-            rectTransform.anchorMax = Vector2.one;
-            rectTransform.sizeDelta = Vector2.zero;
-            rectTransform.anchoredPosition = Vector2.zero;
-            rectTransform.localScale = Vector3.one;
-
-            SetAlpha(1f);
-            SetBlocksRaycasts(true);
-            SetRaycastTarget(true);
-
-            if (healthBarContainer != null)
-            {
-                healthBarContainer.gameObject.SetActive(false);
-            }
-
-            gameObject.SetActive(true);
-
-            Canvas.ForceUpdateCanvases();
-        }
-    }
-
-    public IEnumerator PlaySummonFadeOut(float duration = 0.5f)
-    {
-        Color startColor = cardImage.color;
-        float elapsed = 0f;
-
-        while (elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-            float t = elapsed / duration;
-
-            float alpha = Mathf.Lerp(1f, 0f, t);
-            cardImage.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
-
-            float scale = Mathf.Lerp(1f, 0.8f, t);
-            rectTransform.localScale = Vector3.one * scale;
-
-            yield return null;
-        }
-
-        cardImage.color = new Color(startColor.r, startColor.g, startColor.b, 0f);
-        rectTransform.localScale = Vector3.one * 0.8f;
-    }
-
-    public void HideCard()
-    {
-        if (canvasGroup != null)
-        {
-            canvasGroup.alpha = 0f;
-            canvasGroup.blocksRaycasts = false;
-            canvasGroup.interactable = false;
-        }
-
-        if (cardImage != null)
-        {
-            cardImage.raycastTarget = false;
-        }
-
-        if (healthBarContainer != null)
-        {
-            healthBarContainer.gameObject.SetActive(false);
-        }
         if (elixirText != null)
         {
-            elixirText.enabled = false;
+            elixirText.enabled = enabled;
         }
     }
 
-    public void FadeOut(float duration)
+    public IEnumerator AnimateFadeOut(float duration, Vector3 startScale, Vector3 endScale)
     {
-        if (cardImage != null)
-        {
-            StartCoroutine(FadeOutCoroutine(duration));
-        }
-    }
-
-    private IEnumerator FadeOutCoroutine(float duration)
-    {
-        if (canvasGroup != null)
-        {
-            canvasGroup.alpha = 1f;
-        }
-
         Color startColor = cardImage.color;
-        startColor.a = 1f;
-        cardImage.color = startColor;
-
         float elapsed = 0f;
 
         while (elapsed < duration)
@@ -384,13 +222,13 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
             float alpha = Mathf.Lerp(1f, 0f, t);
             cardImage.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
 
-            float scale = Mathf.Lerp(1f, 0.85f, t);
+            float scale = Mathf.Lerp(startScale.x, endScale.x, t);
             rectTransform.localScale = Vector3.one * scale;
 
             yield return null;
         }
 
         cardImage.color = new Color(startColor.r, startColor.g, startColor.b, 0f);
-        rectTransform.localScale = Vector3.one * 0.85f;
+        rectTransform.localScale = endScale;
     }
 }

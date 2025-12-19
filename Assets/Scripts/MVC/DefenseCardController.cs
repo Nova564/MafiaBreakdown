@@ -1,8 +1,9 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 using UnityEngine.EventSystems;
-using System.Collections;
+using UnityEngine.UI;
 
-public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerEnterHandler, IPointerExitHandler
 {
     private DefenseCardModel model;
     private DefenseCardView view;
@@ -51,9 +52,6 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         {
             view.Initialize(cardData);
         }
-
-        model.OnPlacedStateChanged += OnPlacedStateChanged;
-        model.OnDraggingStateChanged += OnDraggingStateChanged;
         model.OnHoveringStateChanged += OnHoveringStateChanged;
         model.OnHealthChanged += OnHealthChanged;
         model.OnDestroyed += OnDestroyed;
@@ -110,7 +108,7 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
                     defenseSpriteView.FireProjectile(
                         nearestEnemy,
                         model.CardData.attackDamage,
-                        null 
+                        null
                     );
                 }
                 else
@@ -171,16 +169,26 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         model.TakeDamage(damage);
     }
 
-    public void OnPointerEnter()
+    public void OnPointerEnter(PointerEventData eventData)
     {
+        if (CardInspectController.Instance != null)
+        {
+            CardInspectController.Instance.SetHoveredCard(this);
+        }
+
         if (!model.IsPlaced && !model.IsDragging)
         {
             model.SetHovering(true);
         }
     }
 
-    public void OnPointerExit()
+    public void OnPointerExit(PointerEventData eventData)
     {
+        if (CardInspectController.Instance != null)
+        {
+            CardInspectController.Instance.ClearHoveredCard(this);
+        }
+
         if (model.IsHovering)
         {
             model.SetHovering(false);
@@ -190,6 +198,9 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
     public void OnBeginDrag(PointerEventData eventData)
     {
         if (model.IsPlaced || canvas == null || view == null) return;
+        Vector2 originalSize = GetOriginalSize();
+        model.StoreDragOrigin(view.RectTransform.parent, view.RectTransform.GetSiblingIndex(), originalSize);
+        model.CalculateDragSize(dragWidthMultiplier, dragHeightMultiplier);
 
         model.SetDragging(true);
         model.SetHovering(false);
@@ -202,11 +213,65 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         view.SetColor(model.CardData.defenseColor);
         view.SetRaycastTarget(false);
 
-        view.PrepareForDrag(canvas.transform, dragWidthMultiplier, dragHeightMultiplier);
+        PrepareViewForDrag();
 
         view.SetAlpha(0.6f);
         view.SetBlocksRaycasts(false);
 
+        UpdateDragPosition(eventData);
+        StartCoroutine(DragScaleAnimation());
+    }
+
+    private Vector2 GetOriginalSize()
+    {
+        Vector2 currentSize = Vector2.zero;
+        Transform originalParent = view.RectTransform.parent;
+
+        if (originalParent != null)
+        {
+            LayoutElement layoutElement = originalParent.GetComponent<LayoutElement>();
+            if (layoutElement != null)
+            {
+                currentSize = new Vector2(layoutElement.preferredWidth, layoutElement.preferredHeight);
+            }
+            else
+            {
+                RectTransform parentRect = originalParent as RectTransform;
+                if (parentRect != null)
+                {
+                    currentSize = parentRect.rect.size;
+                }
+                else
+                {
+                    currentSize = view.RectTransform.rect.size;
+                }
+            }
+        }
+        else
+        {
+            currentSize = view.RectTransform.rect.size;
+        }
+
+        return currentSize;
+    }
+
+    private void PrepareViewForDrag()
+    {
+        Vector3 worldPosition = view.RectTransform.position;
+
+        view.SetParent(canvas.transform, false);
+        view.SetAnchors(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+        view.SetSize(model.DragSize);
+        view.SetAnchoredPosition(Vector2.zero);
+        view.SetScale(Vector3.one);
+        view.SetRotation(Quaternion.identity);
+
+        view.RectTransform.position = worldPosition;
+        view.SetActive(true);
+    }
+
+    private void UpdateDragPosition(PointerEventData eventData)
+    {
         RectTransformUtility.ScreenPointToLocalPointInRectangle(
             canvas.transform as RectTransform,
             eventData.position,
@@ -214,21 +279,13 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
             out Vector2 localPoint
         );
         view.SetPosition(localPoint);
-
-        StartCoroutine(DragScaleAnimation());
     }
 
     public void OnDrag(PointerEventData eventData)
     {
         if (model.IsPlaced || canvas == null || view == null) return;
 
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            canvas.transform as RectTransform,
-            eventData.position,
-            eventData.pressEventCamera,
-            out Vector2 localPoint
-        );
-        view.SetPosition(localPoint);
+        UpdateDragPosition(eventData);
     }
 
     public void OnEndDrag(PointerEventData eventData)
@@ -256,7 +313,29 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         {
             view.SetColor(model.CardData.cardColor);
             view.SetRaycastTarget(true);
-            view.ReturnToHand();
+            ReturnCardToHand();
+        }
+    }
+
+    private void ReturnCardToHand()
+    {
+        if (model.OriginalParent != null)
+        {
+            view.SetParent(model.OriginalParent, false);
+            view.SetSiblingIndex(model.OriginalSiblingIndex);
+
+            view.SetAnchors(Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f));
+            view.SetSize(Vector2.zero);
+            view.SetAnchoredPosition(Vector2.zero);
+            view.SetScale(Vector3.one);
+
+            view.SetAlpha(1f);
+            view.SetBlocksRaycasts(true);
+            view.SetRaycastTarget(true);
+
+            view.UpdateHealthBar(0f, Color.white, false);
+            view.SetActive(true);
+            view.ForceCanvasUpdate();
         }
     }
 
@@ -264,7 +343,7 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
     {
         if (model == null || model.CardData == null || view == null)
         {
-            Debug.LogError("[DefenseCardController] model ou view et null lors du placement");
+            Debug.LogError("[DefenseCardController] model ou view est null lors du placement");
             return;
         }
 
@@ -276,8 +355,13 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
             animator.enabled = false;
         }
 
-        view.PlaceOnCell(cellTransform, cellSize);
+        PlaceViewOnCell(cellTransform, cellSize);
         view.SetAlpha(1f);
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayCardPlacedSound();
+        }
 
         if (deckController != null)
         {
@@ -286,11 +370,28 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         StartCoroutine(SummonSequence(cellTransform, cellSize));
     }
 
+    private void PlaceViewOnCell(RectTransform cellTransform, Vector2 cellSize)
+    {
+        view.SetParent(cellTransform, false);
+        view.SetAnchors(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+        view.SetAnchoredPosition(Vector2.zero);
+        view.SetRotation(Quaternion.identity);
+        view.SetScale(Vector3.one);
+        view.SetSize(cellSize);
+
+        view.ForceCanvasUpdate();
+
+        view.SetRaycastTarget(false);
+        view.SetBlocksRaycasts(false);
+        view.UpdateHealthBar(model.HealthPercent, model.GetHealthBarColor(), model.ShouldShowHealthBar());
+        view.SetActive(true);
+    }
+
     private IEnumerator SummonSequence(RectTransform cellTransform, Vector2 cellSize)
     {
         if (view != null)
         {
-            yield return view.PlaySummonFadeOut(cardFadeOutDuration);
+            yield return view.AnimateFadeOut(cardFadeOutDuration, Vector3.one, Vector3.one * 0.8f);
         }
 
         if (model.CardData.summonEffectPrefab != null && view != null)
@@ -323,24 +424,15 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
         {
             time += Time.deltaTime * dragScaleSpeed;
 
-            float normalizedValue = (Mathf.Sin(time) + 1f) * 0.5f; 
+            float normalizedValue = (Mathf.Sin(time) + 1f) * 0.5f;
             float scale = Mathf.Lerp(dragScaleMin, dragScaleMax, normalizedValue);
 
-            view.RectTransform.localScale = Vector3.one * scale;
+            view.SetScale(Vector3.one * scale);
             yield return null;
         }
-        view.RectTransform.localScale = Vector3.one;
+        view.SetScale(Vector3.one);
     }
 
-    private void OnPlacedStateChanged(bool isPlaced)
-    {
-        //placed state changed 
-    }
-
-    private void OnDraggingStateChanged(bool isDragging)
-    {
-        // gère state changed si besoin
-    }
 
     private void OnHoveringStateChanged(bool isHovering)
     {
@@ -354,7 +446,7 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
     {
         if (view != null)
         {
-            view.SetHealthPercent(model.HealthPercent);
+            view.UpdateHealthBar(model.HealthPercent, model.GetHealthBarColor(), model.ShouldShowHealthBar());
         }
     }
 
@@ -389,8 +481,6 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
     {
         if (model != null)
         {
-            model.OnPlacedStateChanged -= OnPlacedStateChanged;
-            model.OnDraggingStateChanged -= OnDraggingStateChanged;
             model.OnHoveringStateChanged -= OnHoveringStateChanged;
             model.OnHealthChanged -= OnHealthChanged;
             model.OnHealthChanged -= OnDefenseSpriteHealthChanged;

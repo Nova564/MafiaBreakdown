@@ -14,6 +14,12 @@ public class DefenseCardModel
     private int row;
     private int column;
 
+    // Drag state data
+    private Transform originalParent;
+    private int originalSiblingIndex;
+    private Vector2 originalSize;
+    private Vector2 dragSize;
+
     public CardData CardData => cardData;
     public int SlotIndex => slotIndex;
     public bool IsPlaced => isPlaced;
@@ -26,6 +32,12 @@ public class DefenseCardModel
     public bool IsDestroyed => isDestroyed;
     public int Row => row;
     public int Column => column;
+
+    // Drag data accessors
+    public Transform OriginalParent => originalParent;
+    public int OriginalSiblingIndex => originalSiblingIndex;
+    public Vector2 OriginalSize => originalSize;
+    public Vector2 DragSize => dragSize;
 
     public event Action<bool> OnPlacedStateChanged;
     public event Action<bool> OnDraggingStateChanged;
@@ -81,6 +93,21 @@ public class DefenseCardModel
         hasPlayedSpawnAnimation = true;
     }
 
+    public void StoreDragOrigin(Transform parent, int siblingIndex, Vector2 size)
+    {
+        originalParent = parent;
+        originalSiblingIndex = siblingIndex;
+        originalSize = size;
+    }
+
+    public void CalculateDragSize(float widthMultiplier, float heightMultiplier)
+    {
+        dragSize = new Vector2(
+            originalSize.x * widthMultiplier,
+            originalSize.y * heightMultiplier
+        );
+    }
+
     public void TakeDamage(float damage)
     {
         if (isDestroyed) return;
@@ -94,6 +121,23 @@ public class DefenseCardModel
         {
             Destroy();
         }
+    }
+
+    public Color GetHealthBarColor()
+    {
+        if (HealthPercent > 0.75f)
+            return Color.cyan;
+        else if (HealthPercent > 0.5f)
+            return Color.green;
+        else if (HealthPercent > 0.25f)
+            return Color.yellow;
+        else
+            return Color.red;
+    }
+
+    public bool ShouldShowHealthBar()
+    {
+        return HealthPercent < 1f && !isDestroyed;
     }
 
     private void Destroy()

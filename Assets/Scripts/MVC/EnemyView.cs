@@ -135,7 +135,7 @@ public class EnemyView : MonoBehaviour
 
         if (gridController != null)
         {
-            Vector2 cellSize = gridController.View.CellSize;
+            Vector2 cellSize = gridController.Model.CellSize;
             rectTransform.sizeDelta = new Vector2(
                 cellSize.x * enemyData.widthMultiplier,
                 cellSize.y * enemyData.heightMultiplier

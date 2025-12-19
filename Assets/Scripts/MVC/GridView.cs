@@ -23,59 +23,46 @@ public class GridView : MonoBehaviour
 
     private GridCellView[,] cellViews;
     private GridLayoutGroup gridLayoutGroup;
-    private Vector2 cachedCellSize;
-    private Vector2 cachedSpacing;
     private Canvas rootCanvas;
+    private RectTransform canvasRect;
 
-    public Vector2 CellSize => cachedCellSize;
-    public Vector2 Spacing => cachedSpacing;
     public RectTransform GridContainer => gridContainer;
+    public float CellWidthPercent => cellWidthPercent;
+    public float CellHeightPercent => cellHeightPercent;
+    public float SpacingWidthPercent => spacingWidthPercent;
+    public float SpacingHeightPercent => spacingHeightPercent;
 
     private void Awake()
     {
         rootCanvas = GetComponentInParent<Canvas>();
-    }
-
-    private void Start()
-    {
-        UpdateGridSizes();
-    }
-
-    private void Update()
-    {
-        UpdateGridSizes();
-    }
-
-    private void UpdateGridSizes()
-    {
-        if (rootCanvas == null) return;
-
-        RectTransform canvasRect = rootCanvas.GetComponent<RectTransform>();
-        float referenceWidth = canvasRect.rect.width;
-        float referenceHeight = canvasRect.rect.height;
-
-        cachedCellSize = new Vector2(
-            referenceWidth * (cellWidthPercent / 100f),
-            referenceHeight * (cellHeightPercent / 100f)
-        );
-
-        cachedSpacing = new Vector2(
-            referenceWidth * (spacingWidthPercent / 100f),
-            referenceHeight * (spacingHeightPercent / 100f)
-        );
-
-        if (gridLayoutGroup != null)
+        if (rootCanvas != null)
         {
-            gridLayoutGroup.cellSize = cachedCellSize;
-            gridLayoutGroup.spacing = cachedSpacing;
+            canvasRect = rootCanvas.GetComponent<RectTransform>();
         }
+    }
+
+    public Vector2 GetCanvasSize()
+    {
+        if (canvasRect != null)
+        {
+            return new Vector2(canvasRect.rect.width, canvasRect.rect.height);
+        }
+        return Vector2.zero;
     }
 
     public void Initialize(int rows, int columns)
     {
-        UpdateGridSizes();
         SetupGridLayout(columns);
         CreateCellViews(rows, columns);
+    }
+
+    public void UpdateGridLayoutSizes(Vector2 cellSize, Vector2 spacing)
+    {
+        if (gridLayoutGroup != null)
+        {
+            gridLayoutGroup.cellSize = cellSize;
+            gridLayoutGroup.spacing = spacing;
+        }
     }
 
     private void SetupGridLayout(int columns)
@@ -86,8 +73,6 @@ public class GridView : MonoBehaviour
         if (gridLayoutGroup == null)
             gridLayoutGroup = gridContainer.gameObject.AddComponent<GridLayoutGroup>();
 
-        gridLayoutGroup.cellSize = cachedCellSize;
-        gridLayoutGroup.spacing = cachedSpacing;
         gridLayoutGroup.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         gridLayoutGroup.constraintCount = columns;
         gridLayoutGroup.startCorner = GridLayoutGroup.Corner.UpperLeft;
@@ -104,35 +89,34 @@ public class GridView : MonoBehaviour
         {
             for (int col = 0; col < columns; col++)
             {
-                GameObject cellObj = new GameObject($"Cell_{row}_{col}");
-                cellObj.transform.SetParent(gridContainer);
-                RectTransform cellRect = cellObj.AddComponent<RectTransform>();
-                cellRect.localScale = Vector3.one;
-
-                Image cellImage = cellObj.AddComponent<Image>();
-                cellImage.color = emptyColor;
-
-                if (cellSprite != null)
-                {
-                    cellImage.sprite = cellSprite;
-                    cellImage.type = Image.Type.Sliced;
-                }
-
-                bool isEvenRow = row % 2 == 0;
-
-                float baseValue = isEvenRow ? 0.9f : 1f;
-                float variation = Random.Range(-0.06f, 0f);
-
-                float finalValue = Mathf.Clamp01(baseValue + variation);
-                Color rowColor = new Color(finalValue, finalValue, finalValue, 1f);
-                cellImage.color = rowColor;
-
-                GridCellView cellView = cellObj.AddComponent<GridCellView>();
-                cellView.Initialize(row, col, rowColor, rowColor, hoverColor);
-
-                cellViews[row, col] = cellView;
+                cellViews[row, col] = CreateCellView(row, col);
             }
         }
+    }
+
+    private GridCellView CreateCellView(int row, int col)
+    {
+        GameObject cellObj = new GameObject($"Cell_{row}_{col}");
+        cellObj.transform.SetParent(gridContainer);
+
+        RectTransform cellRect = cellObj.AddComponent<RectTransform>();
+        cellRect.localScale = Vector3.one;
+
+        Image cellImage = cellObj.AddComponent<Image>();
+
+        if (cellSprite != null)
+        {
+            cellImage.sprite = cellSprite;
+            cellImage.type = Image.Type.Sliced;
+        }
+
+        GridCellView cellView = cellObj.AddComponent<GridCellView>();
+        return cellView;
+    }
+
+    public void InitializeCellView(GridCellView cellView, int row, int col, Color calculatedColor)
+    {
+        cellView.Initialize(row, col, calculatedColor, occupiedColor, hoverColor);
     }
 
     public GridCellView GetCellView(int row, int column)

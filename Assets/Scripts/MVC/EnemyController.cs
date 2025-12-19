@@ -200,7 +200,7 @@ public class EnemyController : MonoBehaviour
         GridCellView firstCell = gridController.View.GetCellView(model.RowIndex, 0);
         if (firstCell != null)
         {
-            float basePosition = firstCell.RectTransform.anchoredPosition.x - gridController.View.CellSize.x;
+            float basePosition = firstCell.RectTransform.anchoredPosition.x;
 
             if (view.GetPosition().x < basePosition)
             {
