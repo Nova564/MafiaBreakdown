@@ -20,12 +20,12 @@ MonoBehaviour:
   summonEffectPrefab: {fileID: 5976521611709822044, guid: a971ebad87bd5f040b62fb016415f6e1, type: 3}
   animatorController: {fileID: 0}
   projectileSprite: {fileID: 4130640169021434097, guid: 73ebe0c2f061c8c4a96b778c181af3fd, type: 3}
-  cardPrefab: {fileID: 1390030583645161829, guid: ae8be67f453869a438a0abc2cc0d58d5, type: 3}
+  cardPrefab: {fileID: 1390030583645161829, guid: 5b3d57ecbed76c04ca461c03b240e22d, type: 3}
   cardName: Melee card
   description: Close range fighter with his bat, strike whoever come close enough
     dealing 25 damage per hit ! It can only due to his stamina hit every 2 seconds
   defenseType: 0
-  elixirCost: 1
+  elixirCost: 4
   maxHealth: 100
   attackDamage: 100
   attackSpeed: 1

@@ -24,7 +24,7 @@ MonoBehaviour:
   cardName: Cigar Defense
   description: 
   defenseType: 0
-  elixirCost: 1
+  elixirCost: 2
   maxHealth: 100
   attackDamage: 100
   attackSpeed: 1

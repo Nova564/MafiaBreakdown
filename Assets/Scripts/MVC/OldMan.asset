@@ -24,7 +24,7 @@ MonoBehaviour:
   cardName: Old Man
   description: 
   defenseType: 0
-  elixirCost: 1
+  elixirCost: 5
   maxHealth: 100
   attackDamage: 100
   attackSpeed: 1

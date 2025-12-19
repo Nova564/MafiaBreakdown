@@ -1,13 +1,15 @@
-﻿using UnityEngine;
-using UnityEngine.UI;
+﻿using System.Collections;
+using TMPro;
+using UnityEngine;
 using UnityEngine.EventSystems;
-using System.Collections;
+using UnityEngine.UI;
 
 public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private Image cardImage;
     [SerializeField] private Image healthBarFill;
     [SerializeField] private RectTransform healthBarContainer;
+    [SerializeField] private TextMeshProUGUI elixirText;
 
     private RectTransform rectTransform;
     private CanvasGroup canvasGroup;
@@ -122,7 +124,10 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
             cardImage.color = cardData.cardColor;
             cardImage.raycastTarget = true;
         }
-
+        if (elixirText != null)
+        {
+            elixirText.text = cardData.elixirCost.ToString();
+        }
         gameObject.SetActive(true);
     }
 
@@ -343,6 +348,10 @@ public class DefenseCardView : MonoBehaviour, IPointerEnterHandler, IPointerExit
         if (healthBarContainer != null)
         {
             healthBarContainer.gameObject.SetActive(false);
+        }
+        if (elixirText != null)
+        {
+            elixirText.enabled = false;
         }
     }
 

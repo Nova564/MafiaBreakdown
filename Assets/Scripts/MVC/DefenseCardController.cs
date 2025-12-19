@@ -94,10 +94,8 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
 
         EnemyController nearestEnemy = FindNearestEnemyInRange();
 
-        // Gérer l'état d'attaque
         if (nearestEnemy != null)
         {
-            // Activer l'animation d'attaque
             if (defenseSpriteView != null)
             {
                 defenseSpriteView.PlayAttackAnimation();
@@ -106,30 +104,23 @@ public class DefenseCardController : MonoBehaviour, IBeginDragHandler, IDragHand
             if (attackTimer >= attackInterval)
             {
                 attackTimer = 0f;
-
-                // Vérifier si c'est une attaque à projectile
                 if (model.CardData.projectileSprite != null && defenseSpriteView != null)
                 {
-                    // Infliger les dégâts IMMÉDIATEMENT (pas à l'arrivée du projectile)
                     nearestEnemy.TakeDamage(model.CardData.attackDamage);
-
-                    // Lancer le projectile (purement visuel)
                     defenseSpriteView.FireProjectile(
                         nearestEnemy,
                         model.CardData.attackDamage,
-                        null // Pas de callback, les dégâts sont déjà infligés
+                        null 
                     );
                 }
                 else
                 {
-                    // Dégâts instantanés (corps à corps)
                     nearestEnemy.TakeDamage(model.CardData.attackDamage);
                 }
             }
         }
         else
         {
-            // Plus d'ennemi, retour à l'idle
             if (defenseSpriteView != null)
             {
                 defenseSpriteView.PlayIdleAnimation();
