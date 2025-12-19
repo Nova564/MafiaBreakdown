@@ -37,6 +37,11 @@ public class NotificationManager : MonoBehaviour
             canvasGroup.alpha = 0f;
     }
 
+    private void Start()
+    {
+        Show("Appuye sur F sur une carte pour plus de détails", 4f);
+    }
+
     public void Show(string message, float holdDuration = -1f)
     {
         if (holdDuration <= 0f)
