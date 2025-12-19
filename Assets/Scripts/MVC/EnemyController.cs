@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-//using UnityEditor.Build.Content;
 using UnityEngine;
 
 public class EnemyController : MonoBehaviour
@@ -22,7 +21,7 @@ public class EnemyController : MonoBehaviour
 
         if (view == null)
         {
-            Debug.LogError("[EnemyController] EnemyView introuvable dans le prefab (root/enfant)");
+            Debug.LogError("[EnemyController] EnemyView introuvable dans le prefab");
             enabled = false;
             return;
         }
@@ -39,17 +38,31 @@ public class EnemyController : MonoBehaviour
 
         cachedAttackRange = enemyData.GetAttackRange(canvas);
 
-        view.Initialize(enemyData, gridController, 0.9f);
+        Vector2 calculatedSize = CalculateEnemySize(enemyData);
+        view.Initialize(enemyData, calculatedSize);
         view.SetPosition(startPosition);
+
         model.OnHealthChanged += OnHealthChanged;
         model.OnDeath += OnDeath;
         model.OnMovementChanged += OnMovementChanged;
         model.OnAttackStateChanged += OnAttackStateChanged;
-        model.OnTargetChanged += OnTargetChanged;
-        model.OnSpeedChanged += OnSpeedChanged; 
+        model.OnReachedBase += OnReachedBase;
 
         attackTimer = 0f;
         isInitialized = true;
+    }
+
+    private Vector2 CalculateEnemySize(EnemyData enemyData)
+    {
+        if (gridController != null)
+        {
+            Vector2 cellSize = gridController.Model.CellSize;
+            return new Vector2(
+                cellSize.x * enemyData.widthMultiplier,
+                cellSize.y * enemyData.heightMultiplier
+            );
+        }
+        return Vector2.one * 50f;
     }
 
     private void Update()
@@ -63,7 +76,6 @@ public class EnemyController : MonoBehaviour
         if (model.IsMoving)
         {
             Move();
-            OnMovementChanged(true);
             CheckReachedBase();
         }
 
@@ -82,22 +94,18 @@ public class EnemyController : MonoBehaviour
 
     private void CheckForDefenses()
     {
-        DefenseCardController nearestDefense = FindNearestDefenseInRow();
+        Vector3 enemyWorldPos = view.RectTransform.position;
+        DefenseCardController nearestDefense = model.FindNearestDefenseInRow(gridController, enemyWorldPos);
 
         if (nearestDefense != null)
         {
-            // positions dans le meme espace sinon bug complet
-            Vector3 enemyWorldPos = view.RectTransform.position;
             Vector3 defenseWorldPos = nearestDefense.View.RectTransform.position;
             float horizontalDistance = Mathf.Abs(enemyWorldPos.x - defenseWorldPos.x);
             float signedDistance = defenseWorldPos.x - enemyWorldPos.x;
 
-            // s'arreter un peu avant 
-            float safetyMargin = model.CurrentSpeed * Time.deltaTime * 3f;
-            float effectiveRange = cachedAttackRange + safetyMargin;
+            float safetyMargin = model.CalculateSafetyMargin(Time.deltaTime);
 
-
-            if (signedDistance < 0 && horizontalDistance <= effectiveRange)
+            if (model.ShouldAttackTarget(horizontalDistance, signedDistance, cachedAttackRange, safetyMargin))
             {
                 if (!model.IsAttacking || model.TargetDefense != nearestDefense)
                 {
@@ -108,8 +116,7 @@ public class EnemyController : MonoBehaviour
             }
             else if (model.IsAttacking && model.TargetDefense == nearestDefense)
             {
-                // si dépasse la cible ou trop loin avancer
-                if (signedDistance >= 0 || horizontalDistance > cachedAttackRange * 1.5f)
+                if (model.ShouldStopAttacking(signedDistance, horizontalDistance, cachedAttackRange))
                 {
                     model.SetMoving(true);
                     model.SetAttacking(false);
@@ -121,49 +128,11 @@ public class EnemyController : MonoBehaviour
         {
             if (model.IsAttacking || !model.IsMoving)
             {
-
                 model.SetMoving(true);
                 model.SetAttacking(false);
                 model.SetTarget(null);
             }
         }
-    }
-
-    private DefenseCardController FindNearestDefenseInRow()
-    {
-        if (gridController == null)
-        {
-            return null;
-        }
-
-        DefenseCardController nearest = null;
-        float minDistance = float.MaxValue;
-
-        Vector3 enemyWorldPos = view.RectTransform.position;
-
-        for (int col = 0; col < gridController.Columns; col++)
-        {
-            DefenseCardController defense = gridController.GetDefenseAt(model.RowIndex, col);
-
-            if (defense != null && !defense.Model.IsDestroyed)
-            {
-                Vector3 defenseWorldPos = defense.View.RectTransform.position;
-                float signedDistance = defenseWorldPos.x - enemyWorldPos.x;
-
-                if (signedDistance < 0)
-                {
-                    float absDistance = Mathf.Abs(signedDistance);
-
-                    if (absDistance < minDistance)
-                    {
-                        minDistance = absDistance;
-                        nearest = defense;
-                    }
-                }
-            }
-        }
-
-        return nearest;
     }
 
     private void Attack()
@@ -184,7 +153,6 @@ public class EnemyController : MonoBehaviour
         {
             attackTimer = 0f;
             model.TargetDefense.TakeDamage(model.EnemyData.attackDamage);
-            OnAttackStateChanged(true);
 
             if (model.TargetDefense.Model.IsDestroyed)
             {
@@ -204,17 +172,19 @@ public class EnemyController : MonoBehaviour
 
             if (view.GetPosition().x < basePosition)
             {
-                OnReachedBase();
+                model.NotifyReachedBase();
             }
         }
     }
 
     private void OnReachedBase()
     {
-        //gérer quand l'ennemi touche la base peut etre animation + gerer gameover
-        Debug.Log($"[EnemyController] {model.EnemyData.enemyName} a touché la base c'est lose");
+        Debug.Log($"[EnemyController] {model.EnemyData.enemyName} a atteint la base");
 
-        GameManager.Instance.Defeat();
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.Defeat();
+        }
 
         Destroy(gameObject);
     }
@@ -227,7 +197,7 @@ public class EnemyController : MonoBehaviour
 
     private void OnHealthChanged(float newHealth)
     {
-        view.SetHealthPercent(model.HealthPercent);
+        view.UpdateHealthBar(model.HealthPercent, model.GetHealthBarColor());
     }
 
     private void OnDeath()
@@ -236,7 +206,7 @@ public class EnemyController : MonoBehaviour
         if (weatherManager != null)
         {
             weatherManager.OnEnemyKilled();
-            weatherManager.OnEnemyDeath(this); 
+            weatherManager.OnEnemyDeath(this);
         }
 
         view.PlayDeathAnimation();
@@ -245,8 +215,9 @@ public class EnemyController : MonoBehaviour
 
     private IEnumerator DeathSequence()
     {
-        view.FadeOut(0.5f);
+        view.AnimateFadeOut(0.5f);
         yield return new WaitForSeconds(0.5f);
+
         EnemySpawner spawner = FindFirstObjectByType<EnemySpawner>();
         if (spawner != null)
         {
@@ -258,10 +229,7 @@ public class EnemyController : MonoBehaviour
 
     private void OnMovementChanged(bool isMoving)
     {
-        if (isMoving)
-            view.SetWalking(true);
-        else
-            view.SetWalking(false);
+        view.SetWalking(isMoving);
     }
 
     private void OnAttackStateChanged(bool isAttacking)
@@ -270,17 +238,7 @@ public class EnemyController : MonoBehaviour
             view.PlayAttackAnimation();
     }
 
-    private void OnTargetChanged(DefenseCardController target)
-    {
-        //ici quand la cible change
-    }
 
-    private void OnSpeedChanged(float newSpeed)
-    {
-        // eventuellement ajuster la vitesse de l'animation de marche
-        // view.SetAnimationSpeed(newSpeed / model.EnemyData.moveSpeed);
-        Debug.Log($"[EnemyController] {model.EnemyData.enemyName} vitesse changée: {newSpeed:F2}");
-    }
 
     private void OnDestroy()
     {
@@ -290,8 +248,7 @@ public class EnemyController : MonoBehaviour
             model.OnDeath -= OnDeath;
             model.OnMovementChanged -= OnMovementChanged;
             model.OnAttackStateChanged -= OnAttackStateChanged;
-            model.OnTargetChanged -= OnTargetChanged;
-            model.OnSpeedChanged -= OnSpeedChanged;
+            model.OnReachedBase -= OnReachedBase;
         }
     }
 }

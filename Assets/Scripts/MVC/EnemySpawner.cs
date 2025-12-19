@@ -264,7 +264,7 @@ public class EnemySpawner : MonoBehaviour
 
         enemyRect.localScale = Vector3.one;
 
-        Vector2 cellSize = gridController.View.CellSize;
+        Vector2 cellSize = gridController.Model.CellSize;
         Vector2 enemySize = new Vector2(
             cellSize.x * enemyData.widthMultiplier,
             cellSize.y * enemyData.heightMultiplier
@@ -304,7 +304,7 @@ public class EnemySpawner : MonoBehaviour
             Vector3 cellWorldPos = lastCellRect.position;
             Vector2 localPos = enemyContainer.InverseTransformPoint(cellWorldPos);
 
-            float xPos = localPos.x + (gridController.View.CellSize.x / 2f) + gridController.View.Spacing.x;
+            float xPos = localPos.x + (gridController.Model.CellSize.x / 2f) + gridController.Model.Spacing.x;
             float yPos = localPos.y;
 
             return new Vector2(xPos, yPos);

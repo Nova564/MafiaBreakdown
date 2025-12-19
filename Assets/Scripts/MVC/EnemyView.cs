@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 
 public class EnemyView : MonoBehaviour
 {
@@ -15,7 +16,6 @@ public class EnemyView : MonoBehaviour
     [SerializeField] private Color hitColor = new Color(1f, 0.2f, 0.2f, 1f);
     [SerializeField] private float hitFlashDuration = 0.15f;
 
-    private GridController gridController;
     private Color originalColor;
     private Coroutine hitFlashCoroutine;
 
@@ -43,14 +43,13 @@ public class EnemyView : MonoBehaviour
 
     private void ApplyFlip()
     {
-        if (rectTransform == null)
-            return;
+        if (rectTransform == null) return;
 
         Vector3 scale = rectTransform.localScale;
         scale.x = Mathf.Abs(scale.x) * (flipVertical ? -1f : 1f);
         rectTransform.localScale = scale;
     }
-
+    //techniquement juste du visuel..
     private void SetupHealthBar()
     {
         if (healthBarContainer != null && healthBarFill == null)
@@ -65,7 +64,6 @@ public class EnemyView : MonoBehaviour
                 fillObj.transform.SetParent(healthBarContainer, false);
 
                 healthBarFill = fillObj.AddComponent<Image>();
-                healthBarFill.color = Color.green;
                 healthBarFill.type = Image.Type.Filled;
                 healthBarFill.fillMethod = Image.FillMethod.Horizontal;
                 healthBarFill.fillOrigin = (int)Image.OriginHorizontal.Left;
@@ -96,7 +94,6 @@ public class EnemyView : MonoBehaviour
             fillObj.transform.SetParent(healthBarContainer);
 
             healthBarFill = fillObj.AddComponent<Image>();
-            healthBarFill.color = Color.green;
             healthBarFill.type = Image.Type.Filled;
             healthBarFill.fillMethod = Image.FillMethod.Horizontal;
             healthBarFill.fillOrigin = (int)Image.OriginHorizontal.Left;
@@ -110,10 +107,8 @@ public class EnemyView : MonoBehaviour
         }
     }
 
-    public void Initialize(EnemyData enemyData, GridController grid = null, float sizeMult = 0.9f)
+    public void Initialize(EnemyData enemyData, Vector2 calculatedSize)
     {
-        gridController = grid;
-
         if (enemyImage != null)
         {
             if (enemyData.enemySprite != null)
@@ -131,39 +126,37 @@ public class EnemyView : MonoBehaviour
             }
         }
 
-        SetHealthPercent(1f);
+        SetSize(calculatedSize);
+        UpdateHealthBar(1f, Color.green);
+    }
 
-        if (gridController != null)
+    public void SetSize(Vector2 size)
+    {
+        if (rectTransform != null)
         {
-            Vector2 cellSize = gridController.Model.CellSize;
-            rectTransform.sizeDelta = new Vector2(
-                cellSize.x * enemyData.widthMultiplier,
-                cellSize.y * enemyData.heightMultiplier
-            );
+            rectTransform.sizeDelta = size;
         }
     }
 
     public void SetPosition(Vector2 position)
     {
-        rectTransform.anchoredPosition = position;
+        if (rectTransform != null)
+        {
+            rectTransform.anchoredPosition = position;
+        }
     }
 
     public Vector2 GetPosition()
     {
-        return rectTransform.anchoredPosition;
+        return rectTransform != null ? rectTransform.anchoredPosition : Vector2.zero;
     }
 
-    public void SetHealthPercent(float percent)
+    public void UpdateHealthBar(float percent, Color color)
     {
         if (healthBarFill != null)
         {
             healthBarFill.fillAmount = Mathf.Clamp01(percent);
-            if (percent > 0.5f)
-                healthBarFill.color = Color.green;
-            else if (percent > 0.25f)
-                healthBarFill.color = Color.yellow;
-            else
-                healthBarFill.color = Color.red;
+            healthBarFill.color = color;
         }
     }
 
@@ -176,15 +169,14 @@ public class EnemyView : MonoBehaviour
         hitFlashCoroutine = StartCoroutine(HitFlashCoroutine());
     }
 
-    private System.Collections.IEnumerator HitFlashCoroutine()
+    private IEnumerator HitFlashCoroutine()
     {
         if (enemyImage == null) yield break;
 
-        // pulsation rapide vers le rouge
-        float elapsed = 0f;
         Color startColor = enemyImage.color;
 
-        // flash rouge
+        // Flash  rouge
+        float elapsed = 0f;
         while (elapsed < hitFlashDuration)
         {
             elapsed += Time.deltaTime;
@@ -193,7 +185,7 @@ public class EnemyView : MonoBehaviour
             yield return null;
         }
 
-        // couleur originale
+        // original couleur
         elapsed = 0f;
         while (elapsed < hitFlashDuration)
         {
@@ -240,16 +232,15 @@ public class EnemyView : MonoBehaviour
         }
     }
 
-    public void FadeOut(float duration)
+    public void AnimateFadeOut(float duration)
     {
-        if (enemyImage != null)
-        {
-            StartCoroutine(FadeOutCoroutine(duration));
-        }
+        StartCoroutine(FadeOutCoroutine(duration));
     }
 
-    private System.Collections.IEnumerator FadeOutCoroutine(float duration)
+    private IEnumerator FadeOutCoroutine(float duration)
     {
+        if (enemyImage == null) yield break;
+
         Color startColor = enemyImage.color;
         float elapsed = 0f;
 
