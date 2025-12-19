@@ -15,9 +15,11 @@ public class CardInspectModel
     public void InspectCard(CardData cardData)
     {
         if (cardData == null) return;
+        if (isInspecting) return;
 
         currentCardData = cardData;
         isInspecting = true;
+
         previousTimeScale = Time.timeScale;
         Time.timeScale = 0f;
 
@@ -38,7 +40,7 @@ public class CardInspectModel
     public string GetCardDescription()
     {
         if (currentCardData == null) return "";
-        //description du description panel
+
         string description = $"<b>Type:</b> {currentCardData.defenseType}\n";
         description += $"<b>Coût:</b> {currentCardData.elixirCost} élixir\n\n";
         description += $"<b>Santé:</b> {currentCardData.maxHealth}\n";

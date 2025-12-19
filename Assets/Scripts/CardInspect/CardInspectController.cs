@@ -35,9 +35,7 @@ public class CardInspectController : MonoBehaviour
 
         model.OnCardInspected += OnCardInspected;
         model.OnInspectClosed += OnInspectClosed;
-
     }
-
 
     private void Update()
     {
@@ -92,7 +90,7 @@ public class CardInspectController : MonoBehaviour
 
     private void OnInspectClosed()
     {
-        view.Hide();
+        view.HideWithAnimation();
     }
 
     private void OnDestroy()
