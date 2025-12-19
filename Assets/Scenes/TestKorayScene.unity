@@ -1618,16 +1618,28 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1119040900}
     - target: {fileID: 5107944834789423043, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
+      propertyPath: minSpawnInterval
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5107944834789423043, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
       propertyPath: difficultyMultiplier
-      value: 1.5
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 5107944834789423043, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
       propertyPath: enemyAdditionPerWave
       value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 5107944834789423043, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
+      propertyPath: canvasShakeController
+      value: 
+      objectReference: {fileID: 435890998}
+    - target: {fileID: 5107944834789423043, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
       propertyPath: spawnIntervalReduction
-      value: 1.25
+      value: 1.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 5107944834789423043, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
+      propertyPath: waveCompletionShakeDuration
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 5244998713823038739, guid: 996347a851018164a8b27d577ecb39b8, type: 3}
       propertyPath: m_Pivot.x

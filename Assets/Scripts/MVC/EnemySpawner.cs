@@ -9,6 +9,7 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private GridController gridController;
     [SerializeField] private RectTransform enemyContainer;
     [SerializeField] private TextMeshProUGUI waveCounterText;
+    [SerializeField] private CanvasShakeController canvasShakeController;
 
     [Header("Enemy Types")]
     [SerializeField] private EnemyData[] enemyTypes;
@@ -21,6 +22,10 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private float spawnIntervalReduction = 0.5f;
     [SerializeField] private float baseSpawnInterval = 3f;
     [SerializeField] private float minSpawnInterval = 0.5f;
+
+    [Header("Camera Shake Settings")]
+    [SerializeField] private float waveCompletionShakeDuration = 0.5f;
+    [SerializeField] private float waveCompletionShakeStrength = 30f;
 
     [SerializeField] private EnemyController enemyPrefab;
 
@@ -195,12 +200,26 @@ public class EnemySpawner : MonoBehaviour
             yield return new WaitForSeconds(0.5f);
         }
 
+        TriggerWaveCompletionShake();
+
         NotificationManager.Instance.Show($"Bravo! La vague {currentWave} est terminé", 2f);
 
         if (currentWave < numberOfWaves)
             NotificationManager.Instance.Show("Fais attention à la prochaine vague", 2f);
 
         Debug.Log($"[EnemySpawner] Vague {currentWave} terminée");
+    }
+
+    private void TriggerWaveCompletionShake()
+    {
+        if (canvasShakeController != null)
+        {
+            canvasShakeController.TriggerShake(waveCompletionShakeDuration, waveCompletionShakeStrength);
+        }
+        else
+        {
+            Debug.LogWarning("[EnemySpawner] CanvasShakeController pas assigné");
+        }
     }
 
     private void UpdateWaveCounter()
