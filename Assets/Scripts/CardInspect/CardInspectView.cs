@@ -23,7 +23,6 @@ public class CardInspectView : MonoBehaviour
 
     private void Awake()
     {
-        Debug.Log("[CardInspectView] Awake called");
 
         canvasGroup = GetComponent<CanvasGroup>();
         if (canvasGroup == null)
@@ -31,21 +30,11 @@ public class CardInspectView : MonoBehaviour
 
         if (inspectPanel != null)
         {
-            Debug.Log("[CardInspectView] InspectPanel found: " + inspectPanel.name);
             animator = inspectPanel.GetComponent<Animator>();
             if (animator != null)
             {
-                Debug.Log("[CardInspectView] Animator found and configured");
                 animator.updateMode = AnimatorUpdateMode.UnscaledTime;
             }
-            else
-            {
-                Debug.LogError("[CardInspectView] Animator NOT found on inspectPanel!");
-            }
-        }
-        else
-        {
-            Debug.LogError("[CardInspectView] InspectPanel is NULL!");
         }
 
         SetupUI();
@@ -66,11 +55,9 @@ public class CardInspectView : MonoBehaviour
 
     public void Show()
     {
-        Debug.Log("[CardInspectView] Show() called");
 
         if (inspectPanel == null)
         {
-            Debug.LogError("[CardInspectView] Show() - inspectPanel is NULL!");
             return;
         }
 
@@ -89,38 +76,26 @@ public class CardInspectView : MonoBehaviour
 
         if (animator != null)
         {
-            Debug.Log("[CardInspectView] Setting Show trigger on animator");
             animator.ResetTrigger("Unshow");
             animator.SetTrigger("Show");
-
-            // Vérifier si le trigger a été correctement défini
-            AnimatorControllerParameter[] parameters = animator.parameters;
-            Debug.Log("[CardInspectView] Animator parameters count: " + parameters.Length);
-            foreach (var param in parameters)
-            {
-                Debug.Log($"[CardInspectView] Parameter: {param.name}, Type: {param.type}");
-            }
         }
         else
         {
-            Debug.LogError("[CardInspectView] Show() - Animator is NULL!");
+            Debug.LogError("[CardInspectView] Show animator null");
         }
     }
 
     public void HideWithAnimation()
     {
-        Debug.Log("[CardInspectView] HideWithAnimation() called");
 
         if (inspectPanel == null)
         {
-            Debug.LogError("[CardInspectView] HideWithAnimation() - inspectPanel is NULL!");
             HideImmediate();
             return;
         }
 
         if (animator == null)
         {
-            Debug.LogError("[CardInspectView] HideWithAnimation() - animator is NULL!");
             HideImmediate();
             return;
         }
@@ -135,7 +110,6 @@ public class CardInspectView : MonoBehaviour
     private IEnumerator HideAfterUnshow()
     {
         animator.ResetTrigger("Show");
-        Debug.Log("[CardInspectView] Setting Unshow trigger on animator");
         animator.SetTrigger("Unshow");
 
         float unscaledStartTime = Time.unscaledTime;
@@ -147,21 +121,17 @@ public class CardInspectView : MonoBehaviour
             clipLength = stateInfo.length;
         }
 
-        Debug.Log($"[CardInspectView] Waiting for animation (clipLength: {clipLength}s)");
 
         while (Time.unscaledTime < unscaledStartTime + clipLength)
         {
             yield return null;
         }
-
-        Debug.Log("[CardInspectView] Animation finished, hiding immediately");
         HideImmediate();
         hideCoroutine = null;
     }
 
     private void HideImmediate()
     {
-        Debug.Log("[CardInspectView] HideImmediate() called");
 
         if (inspectPanel == null)
             return;
@@ -174,7 +144,6 @@ public class CardInspectView : MonoBehaviour
 
     public void UpdateCardDisplay(CardData cardData, string description)
     {
-        Debug.Log("[CardInspectView] UpdateCardDisplay() called for card: " + (cardData != null ? cardData.cardName : "NULL"));
 
         if (cardData == null) return;
 

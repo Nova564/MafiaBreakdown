@@ -222,6 +222,7 @@ public class EnemyController : MonoBehaviour
     public void TakeDamage(float damage)
     {
         model.TakeDamage(damage);
+        view.PlayHitFeedback();
     }
 
     private void OnHealthChanged(float newHealth)

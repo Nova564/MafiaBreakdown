@@ -11,15 +11,21 @@ public class EnemyView : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private bool flipVertical = false;
 
+    [Header("Hit Feedback")]
+    [SerializeField] private Color hitColor = new Color(1f, 0.2f, 0.2f, 1f);
+    [SerializeField] private float hitFlashDuration = 0.15f;
+
     private GridController gridController;
+    private Color originalColor;
+    private Coroutine hitFlashCoroutine;
 
     public RectTransform RectTransform => rectTransform;
 
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
-        if (rectTransform != null )
-            rectTransform.localScale = Vector3.one; 
+        if (rectTransform != null)
+            rectTransform.localScale = Vector3.one;
 
         animator = GetComponent<Animator>();
         if (enemyImage == null)
@@ -115,11 +121,13 @@ public class EnemyView : MonoBehaviour
                 enemyImage.sprite = enemyData.enemySprite;
                 enemyImage.color = Color.white;
                 enemyImage.preserveAspect = true;
+                originalColor = Color.white;
             }
             else
             {
                 enemyImage.sprite = null;
                 enemyImage.color = enemyData.enemyColor;
+                originalColor = enemyData.enemyColor;
             }
         }
 
@@ -159,6 +167,46 @@ public class EnemyView : MonoBehaviour
         }
     }
 
+    public void PlayHitFeedback()
+    {
+        if (hitFlashCoroutine != null)
+        {
+            StopCoroutine(hitFlashCoroutine);
+        }
+        hitFlashCoroutine = StartCoroutine(HitFlashCoroutine());
+    }
+
+    private System.Collections.IEnumerator HitFlashCoroutine()
+    {
+        if (enemyImage == null) yield break;
+
+        // pulsation rapide vers le rouge
+        float elapsed = 0f;
+        Color startColor = enemyImage.color;
+
+        // flash rouge
+        while (elapsed < hitFlashDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / hitFlashDuration;
+            enemyImage.color = Color.Lerp(startColor, hitColor, t);
+            yield return null;
+        }
+
+        // couleur originale
+        elapsed = 0f;
+        while (elapsed < hitFlashDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / hitFlashDuration;
+            enemyImage.color = Color.Lerp(hitColor, originalColor, t);
+            yield return null;
+        }
+
+        enemyImage.color = originalColor;
+        hitFlashCoroutine = null;
+    }
+
     public void PlayIdleAnimation()
     {
         if (animator != null)
@@ -186,7 +234,10 @@ public class EnemyView : MonoBehaviour
     public void SetColor(Color color)
     {
         if (enemyImage != null)
+        {
             enemyImage.color = color;
+            originalColor = color;
+        }
     }
 
     public void FadeOut(float duration)
