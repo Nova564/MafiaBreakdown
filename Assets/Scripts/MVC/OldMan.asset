@@ -19,13 +19,13 @@ MonoBehaviour:
   defensePrefab: {fileID: 5359395682349009301, guid: 0db586b246611c94f898266dc5801adb, type: 3}
   summonEffectPrefab: {fileID: 5976521611709822044, guid: a971ebad87bd5f040b62fb016415f6e1, type: 3}
   animatorController: {fileID: 0}
-  projectileSprite: {fileID: 4130640169021434097, guid: 73ebe0c2f061c8c4a96b778c181af3fd, type: 3}
+  projectileSprite: {fileID: 4113829005332862926, guid: 79bced2816534cd4ea1531211fcc8887, type: 3}
   cardPrefab: {fileID: 1390030583645161829, guid: 5b3d57ecbed76c04ca461c03b240e22d, type: 3}
-  cardName: Old Man
+  cardName: Old man
   description: 
   defenseType: 0
   elixirCost: 5
-  maxHealth: 100
-  attackDamage: 100
+  maxHealth: 1000
+  attackDamage: 200
   attackSpeed: 1
   attackRange: 1000

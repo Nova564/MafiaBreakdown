@@ -19,14 +19,14 @@ MonoBehaviour:
   defensePrefab: {fileID: 8033933015246645821, guid: 7fba3c76e5e2247428b0cf2ac72e10a0, type: 3}
   summonEffectPrefab: {fileID: 5976521611709822044, guid: a971ebad87bd5f040b62fb016415f6e1, type: 3}
   animatorController: {fileID: 0}
-  projectileSprite: {fileID: 4130640169021434097, guid: 73ebe0c2f061c8c4a96b778c181af3fd, type: 3}
+  projectileSprite: {fileID: 0}
   cardPrefab: {fileID: 1390030583645161829, guid: 5b3d57ecbed76c04ca461c03b240e22d, type: 3}
-  cardName: Melee card
+  cardName: Tony
   description: Close range fighter with his bat, strike whoever come close enough
     dealing 25 damage per hit ! It can only due to his stamina hit every 2 seconds
   defenseType: 0
   elixirCost: 4
-  maxHealth: 100
-  attackDamage: 100
-  attackSpeed: 1
-  attackRange: 1000
+  maxHealth: 70
+  attackDamage: 25
+  attackSpeed: 2
+  attackRange: 100

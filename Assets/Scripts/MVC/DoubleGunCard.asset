@@ -21,11 +21,11 @@ MonoBehaviour:
   animatorController: {fileID: 0}
   projectileSprite: {fileID: 4130640169021434097, guid: 73ebe0c2f061c8c4a96b778c181af3fd, type: 3}
   cardPrefab: {fileID: 1390030583645161829, guid: 5b3d57ecbed76c04ca461c03b240e22d, type: 3}
-  cardName: DoubleGun
+  cardName: Richard
   description: 
   defenseType: 0
   elixirCost: 3
-  maxHealth: 100
-  attackDamage: 100
-  attackSpeed: 1
+  maxHealth: 40
+  attackDamage: 25
+  attackSpeed: 0.5
   attackRange: 1000

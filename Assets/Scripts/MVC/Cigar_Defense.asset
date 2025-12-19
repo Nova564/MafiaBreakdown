@@ -19,13 +19,13 @@ MonoBehaviour:
   defensePrefab: {fileID: 4901771817148898051, guid: 36f19ce752cc3604bb61e7f1a8b632f8, type: 3}
   summonEffectPrefab: {fileID: 5976521611709822044, guid: a971ebad87bd5f040b62fb016415f6e1, type: 3}
   animatorController: {fileID: 0}
-  projectileSprite: {fileID: 4130640169021434097, guid: 73ebe0c2f061c8c4a96b778c181af3fd, type: 3}
+  projectileSprite: {fileID: -6470460504253458178, guid: 8a7b40ebcb554bc4193045d13da578e6, type: 3}
   cardPrefab: {fileID: 1390030583645161829, guid: 5b3d57ecbed76c04ca461c03b240e22d, type: 3}
-  cardName: Cigar Defense
+  cardName: Lemme Smoke'
   description: 
   defenseType: 0
   elixirCost: 2
   maxHealth: 100
-  attackDamage: 100
+  attackDamage: 25
   attackSpeed: 1
   attackRange: 1000
