@@ -69,3 +69,10 @@ Permet d’afficher les détails d’une carte au survol ou via une interaction.
 ## Note
 
 Je (Koray) n’était pas présent durant la semaine théorique, mais j'ai pris connaissance des concepts abordés et les ai appliqués lors de la phase de développement.
+
+**Feedback prof**
+Le projet est très réussi et démontre une excellente compréhension de l’architecture MVC, que vous avez su implémenter de manière claire et rigoureuse. Cette maîtrise est d’autant plus notable compte tenu de l’absence de Koray durant la semaine théorique, ce qui rend le travail accompli encore plus remarquable.
+
+Le principal point d’amélioration concerne toutefois la qualité de documentation du code. L’absence quasi totale de commentaires n’est pas acceptable à ce niveau et nuit à la lisibilité ainsi qu’à la maintenabilité du projet. Cet aspect aurait mérité une attention bien plus importante.
+
+Malgré cela, l’ensemble du projet est très satisfaisant et répond largement aux attentes. Bravo pour le travail réalisé.
